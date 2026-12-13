@@ -169,7 +169,7 @@ export default function EnergySimulationLayer({
         ]}
         color="#38bdf8"
         active={!gridOutage}
-        speed={0.24}
+        speed={0.08}
         orbCount={5}
         radius={0.11}
         label={
@@ -195,7 +195,7 @@ export default function EnergySimulationLayer({
         ]}
         color="#38bdf8"
         active={!gridOutage}
-        speed={0.16}
+        speed={0.055}
         orbCount={7}
         radius={0.11}
         label={

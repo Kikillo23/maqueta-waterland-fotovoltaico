@@ -9,15 +9,22 @@ import BackupZone1Building from "./BackupZone1Building";
 import BackupZone2Cavas from "./BackupZone2Cavas";
 import EnergySimulationLayer from "./EnergySimulationLayer";
 import { ELECTRICAL_PROCESS_STEPS } from "./ElectricalProcessRig";
-import { CAMERA_VIEWS } from "../data/waterlandData";
+import { CAMERA_VIEWS, TOUR_SEQUENCES } from "../data/waterlandData";
 
-function CameraRig({ activeView, activeProcessStep, tourActive, onTourStep }) {
+function CameraRig({
+  activeView,
+  activeProcessStep,
+  tourMode,
+  tourIndex,
+  onTourStopAdvance,
+}) {
   const { camera } = useThree();
   const controlsRef = useRef();
   const tlRef = useRef(null);
 
+  // Manual view or 1..8 electrical process step (smooth slow-motion glide)
   useEffect(() => {
-    if (tourActive) return;
+    if (tourMode) return;
     if (!controlsRef.current) return;
 
     const stepCam =
@@ -29,7 +36,9 @@ function CameraRig({ activeView, activeProcessStep, tourActive, onTourStep }) {
       tlRef.current = null;
     }
 
-    const tl = gsap.timeline({ defaults: { duration: stepCam ? 1.15 : 1.45, ease: "power3.inOut" } });
+    const tl = gsap.timeline({
+      defaults: { duration: stepCam ? 2.6 : 2.5, ease: "power2.inOut" },
+    });
     tl.to(
       camera.position,
       {
@@ -53,52 +62,74 @@ function CameraRig({ activeView, activeProcessStep, tourActive, onTourStep }) {
     return () => {
       tl.kill();
     };
-  }, [activeView, activeProcessStep, tourActive, camera]);
+  }, [activeView, activeProcessStep, tourMode, camera]);
 
+  // Cinematic slow-motion guided tour (supports "solar" and "nodes" with slow camera drift!)
   useEffect(() => {
-    if (!tourActive || !controlsRef.current) return;
+    if (!tourMode || !controlsRef.current) return;
+    const tour = TOUR_SEQUENCES[tourMode];
+    if (!tour || !tour.stops.length) return;
 
-    const sequence = ["overview", "node1", "techRoom", "node2", "techRoom2", "coastal", "satellite", "overview"];
-    const tl = gsap.timeline({ repeat: -1 });
+    const stop = tour.stops[tourIndex % tour.stops.length];
+    if (tlRef.current) {
+      tlRef.current.kill();
+      tlRef.current = null;
+    }
 
-    sequence.forEach((viewId) => {
-      const v = CAMERA_VIEWS[viewId] || CAMERA_VIEWS.overview;
-      tl.call(() => onTourStep?.(viewId))
-        .to(camera.position, {
-          x: v.position[0],
-          y: v.position[1],
-          z: v.position[2],
-          duration: 2.3,
-          ease: "power2.inOut",
-        })
-        .to(
-          controlsRef.current.target,
-          {
-            x: v.target[0],
-            y: v.target[1],
-            z: v.target[2],
-            duration: 2.3,
-            ease: "power2.inOut",
-            onUpdate: () => controlsRef.current?.update(),
-          },
-          "<"
-        )
-        .to({}, { duration: 2.4 });
+    const drift = stop.drift || [0, 0, 0];
+    const tl = gsap.timeline({
+      onComplete: () => {
+        onTourStopAdvance?.();
+      },
     });
+
+    // Phase 1: Slow-motion smooth glide to the target viewpoint
+    tl.to(
+      camera.position,
+      {
+        x: stop.position[0],
+        y: stop.position[1],
+        z: stop.position[2],
+        duration: stop.duration || 4.6,
+        ease: "sine.inOut",
+      },
+      0
+    )
+      .to(
+        controlsRef.current.target,
+        {
+          x: stop.target[0],
+          y: stop.target[1],
+          z: stop.target[2],
+          duration: stop.duration || 4.6,
+          ease: "sine.inOut",
+          onUpdate: () => controlsRef.current?.update(),
+        },
+        0
+      )
+      // Phase 2: Ultra-slow cinematic parallax drift so every detail is appreciated
+      .to(camera.position, {
+        x: stop.position[0] + drift[0],
+        y: stop.position[1] + drift[1],
+        z: stop.position[2] + drift[2],
+        duration: stop.hold || 4.4,
+        ease: "none",
+        onUpdate: () => controlsRef.current?.update(),
+      });
 
     tlRef.current = tl;
     return () => {
       tl.kill();
     };
-  }, [tourActive, camera, onTourStep]);
+  }, [tourMode, tourIndex, camera, onTourStopAdvance]);
 
   return (
     <OrbitControls
       ref={controlsRef}
       makeDefault
       enableDamping
-      dampingFactor={0.07}
-      minDistance={5}
+      dampingFactor={0.05}
+      minDistance={2.8}
       maxDistance={185}
       maxPolarAngle={Math.PI / 2 - 0.05}
       target={CAMERA_VIEWS.overview.target}
@@ -120,8 +151,9 @@ export default function WaterlandScene({
   scenarioId,
   livePvKw,
   socPercent,
-  tourActive,
-  onTourStep,
+  tourMode,
+  tourIndex,
+  onTourStopAdvance,
 }) {
   // Tropical sun arc for Isla de Margarita (10.99° N latitude)
   const { sunPosition, sunIntensity, ambientIntensity, skyBg, isNight, solarFactor } = useMemo(() => {
@@ -152,17 +184,25 @@ export default function WaterlandScene({
     };
   }, [sunHour]);
 
+  const activeTourStop = tourMode
+    ? TOUR_SEQUENCES[tourMode]?.stops?.[tourIndex % (TOUR_SEQUENCES[tourMode]?.stops?.length || 1)]
+    : null;
+
+  const effectiveProcessStep = tourMode ? activeTourStop?.processStep || 0 : activeProcessStep;
+
   const doorOpen =
     activeView === "node1" ||
     activeView === "techRoom" ||
     selectedZone === "node1" ||
     scenarioId === "softstart" ||
-    activeProcessStep > 0;
+    effectiveProcessStep > 0 ||
+    activeTourStop?.zone === "node1";
 
   const cabinet2Open =
     activeView === "node2" ||
     activeView === "techRoom2" ||
-    selectedZone === "node2";
+    selectedZone === "node2" ||
+    activeTourStop?.zone === "node2";
 
   return (
     <Canvas
@@ -218,32 +258,42 @@ export default function WaterlandScene({
         <WaterlandPark satelliteBlend={satelliteBlend} isNight={isNight} />
         <BackupZone1Building
           phase={phase}
-          isSelected={selectedZone === "node2" || activeView === "node2" || activeView === "techRoom2"}
+          isSelected={
+            selectedZone === "node2" ||
+            activeView === "node2" ||
+            activeView === "techRoom2" ||
+            activeTourStop?.zone === "node2"
+          }
           cabinetOpen={cabinet2Open}
           onSelect={onSelectZone}
           gridOutage={gridOutage}
           isNight={isNight}
-          showLabels={showLabels && activeProcessStep === 0}
+          showLabels={showLabels && effectiveProcessStep === 0 && !tourMode}
           solarFactor={solarFactor}
         />
         <BackupZone2Cavas
           phase={phase}
-          isSelected={selectedZone === "node1" || activeView === "node1" || activeView === "techRoom"}
+          isSelected={
+            selectedZone === "node1" ||
+            activeView === "node1" ||
+            activeView === "techRoom" ||
+            activeTourStop?.zone === "node1"
+          }
           doorOpen={doorOpen}
           onSelect={onSelectZone}
           gridOutage={gridOutage}
           isNight={isNight}
-          showLabels={showLabels && activeProcessStep === 0}
+          showLabels={showLabels && effectiveProcessStep === 0 && !tourMode}
           solarFactor={solarFactor}
-          activeProcessStep={activeProcessStep}
+          activeProcessStep={effectiveProcessStep}
         />
         <EnergySimulationLayer
           phase={phase}
           gridOutage={gridOutage}
           solarFactor={solarFactor}
           scenarioId={scenarioId}
-          showLabels={showLabels && activeProcessStep === 0}
-          showFlows={showFlows}
+          showLabels={showLabels && effectiveProcessStep === 0 && !tourMode}
+          showFlows={showFlows || tourMode === "solar"}
           livePvKw={livePvKw}
           socPercent={socPercent}
         />
@@ -251,9 +301,10 @@ export default function WaterlandScene({
 
       <CameraRig
         activeView={activeView}
-        activeProcessStep={activeProcessStep}
-        tourActive={tourActive}
-        onTourStep={onTourStep}
+        activeProcessStep={effectiveProcessStep}
+        tourMode={tourMode}
+        tourIndex={tourIndex}
+        onTourStopAdvance={onTourStopAdvance}
       />
     </Canvas>
   );

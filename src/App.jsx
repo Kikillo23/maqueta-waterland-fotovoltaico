@@ -17,12 +17,13 @@ import {
   ChevronRight,
   Cpu,
   X,
+  Eye,
 } from "lucide-react";
 import WaterlandScene from "./scene/WaterlandScene";
 import { ELECTRICAL_PROCESS_STEPS } from "./scene/ElectricalProcessRig";
 import EngineeringDrawer from "./components/EngineeringDrawer";
 import ZoneDetailCard from "./components/ZoneDetailCard";
-import { CAMERA_VIEWS, PHASES, SITE_INFO } from "./data/waterlandData";
+import { CAMERA_VIEWS, PHASES, SITE_INFO, TOUR_SEQUENCES } from "./data/waterlandData";
 
 gsap.registerPlugin(useGSAP);
 
@@ -59,7 +60,8 @@ export default function App() {
   const [showLabels, setShowLabels] = useState(true);
   const [showFlows, setShowFlows] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [tourActive, setTourActive] = useState(false);
+  const [tourMode, setTourMode] = useState(null); // null | "solar" | "nodes"
+  const [tourIndex, setTourIndex] = useState(0);
   const [socPercent, setSocPercent] = useState(96);
 
   const phase = PHASES[phaseId];
@@ -69,8 +71,8 @@ export default function App() {
       gsap.from(".hud-animate", {
         y: 12,
         opacity: 0,
-        duration: 0.55,
-        stagger: 0.06,
+        duration: 0.65,
+        stagger: 0.07,
         ease: "power3.out",
         clearProps: "transform",
       });
@@ -78,25 +80,25 @@ export default function App() {
     { scope: hudRef }
   );
 
-  // Auto-advance through the 8 electrical stages when Play is active
+  // Slow-motion auto-advance through the 8 electrical stages when Play is active
   useEffect(() => {
     if (!processAutoPlay) return;
     if (activeProcessStep === 0) setActiveProcessStep(1);
     const id = window.setInterval(() => {
       setActiveProcessStep((prev) => (prev >= 8 ? 1 : prev + 1));
-    }, 3400);
+    }, 6800);
     return () => window.clearInterval(id);
   }, [processAutoPlay, activeProcessStep]);
 
-  // Subtle battery discharge visual during grid outage
+  // Subtle slow battery discharge visual during grid outage
   useEffect(() => {
     if (!gridOutage) {
       setSocPercent(96);
       return;
     }
     const id = window.setInterval(() => {
-      setSocPercent((s) => (s <= 20 ? 96 : +(s - 0.4).toFixed(1)));
-    }, 180);
+      setSocPercent((s) => (s <= 20 ? 96 : +(s - 0.2).toFixed(1)));
+    }, 320);
     return () => window.clearInterval(id);
   }, [gridOutage]);
 
@@ -108,9 +110,37 @@ export default function App() {
     return { isNight, livePvKw };
   }, [sunHour, phase]);
 
+  const handleToggleTour = useCallback(
+    (mode) => {
+      setProcessAutoPlay(false);
+      setActiveProcessStep(0);
+      setDrawerOpen(false);
+      setSelectedZone(null);
+      if (tourMode === mode) {
+        setTourMode(null);
+        setTourIndex(0);
+      } else {
+        setTourMode(mode);
+        setTourIndex(0);
+        if (mode === "solar") {
+          setShowFlows(true);
+          if (sunHour < 8 || sunHour > 16.5) setSunHour(12.5);
+        }
+      }
+    },
+    [tourMode, sunHour]
+  );
+
+  const handleTourStopAdvance = useCallback(() => {
+    setTourIndex((prev) => {
+      const len = tourMode ? TOUR_SEQUENCES[tourMode]?.stops?.length || 1 : 1;
+      return (prev + 1) % len;
+    });
+  }, [tourMode]);
+
   const handleSelectView = useCallback((viewId) => {
     if (!CAMERA_VIEWS[viewId]) return;
-    setTourActive(false);
+    setTourMode(null);
     setProcessAutoPlay(false);
     setActiveProcessStep(0);
     setActiveView(viewId);
@@ -120,28 +150,25 @@ export default function App() {
   }, []);
 
   const handleSelectZoneFrom3D = useCallback((zoneId) => {
-    setTourActive(false);
+    setTourMode(null);
     setProcessAutoPlay(false);
     setActiveProcessStep(0);
     setSelectedZone(zoneId);
     setActiveView(zoneId);
   }, []);
 
-  const handleTourStep = useCallback((viewId) => {
-    setActiveView(viewId);
-    if (viewId === "node1" || viewId === "techRoom") setSelectedZone("node1");
-    else if (viewId === "node2" || viewId === "techRoom2") setSelectedZone("node2");
-    else setSelectedZone(null);
-  }, []);
-
   const handleOpenProcessStep = useCallback((stepNum) => {
-    setTourActive(false);
+    setTourMode(null);
     setSelectedZone(null);
     setActiveProcessStep(stepNum);
     if (stepNum > 0) setActiveView("techRoom");
   }, []);
 
-  const currentStepObj = activeProcessStep > 0 ? ELECTRICAL_PROCESS_STEPS[activeProcessStep - 1] : null;
+  const currentStepObj =
+    !tourMode && activeProcessStep > 0 ? ELECTRICAL_PROCESS_STEPS[activeProcessStep - 1] : null;
+
+  const activeTour = tourMode ? TOUR_SEQUENCES[tourMode] : null;
+  const activeTourStop = activeTour ? activeTour.stops[tourIndex % activeTour.stops.length] : null;
 
   return (
     <div className="app-shell" ref={hudRef}>
@@ -161,8 +188,9 @@ export default function App() {
           scenarioId={gridOutage ? "dayOutage" : "solarPeak"}
           livePvKw={telemetry.livePvKw}
           socPercent={socPercent}
-          tourActive={tourActive}
-          onTourStep={handleTourStep}
+          tourMode={tourMode}
+          tourIndex={tourIndex}
+          onTourStopAdvance={handleTourStopAdvance}
         />
       </div>
 
@@ -203,8 +231,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Clean Right Node Card (shown when clicking a room/node) */}
-      {!drawerOpen && activeProcessStep === 0 && (
+      {/* Clean Right Node Card (shown when clicking a room/node outside tours) */}
+      {!drawerOpen && !tourMode && activeProcessStep === 0 && (
         <ZoneDetailCard
           zoneId={selectedZone}
           phase={phase}
@@ -218,9 +246,65 @@ export default function App() {
       )}
 
       {/* ================================================================= */}
-      {/* CLEAN BOTTOM CONTROLS (LIGHTWEIGHT DUAL NAVBAR)                   */}
+      {/* CLEAN BOTTOM CONTROLS + SLOW-MOTION TOUR CAPTION                  */}
       {/* ================================================================= */}
       <div className="bottom-stack hud-animate">
+        {/* Slow-Motion Guided Tour Caption Bar */}
+        {activeTour && activeTourStop && (
+          <div className={`tour-banner ${tourMode === "solar" ? "tour-banner--solar" : "tour-banner--nodes"}`}>
+            <div className="tour-banner__info">
+              <div className="tour-banner__top">
+                <span className="swing-badge">
+                  {activeTour.badge} · {tourIndex + 1}/{activeTour.stops.length}
+                </span>
+                <div className="tour-dots" aria-hidden="true">
+                  {activeTour.stops.map((st, idx) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      className={`tour-dot ${idx === tourIndex ? "tour-dot--active" : ""}`}
+                      onClick={() => setTourIndex(idx)}
+                      title={st.title}
+                    />
+                  ))}
+                </div>
+              </div>
+              <strong className="tour-banner__title">{activeTourStop.title}</strong>
+              <p className="tour-banner__detail">{activeTourStop.detail}</p>
+            </div>
+
+            <div className="tour-banner__controls">
+              <button
+                type="button"
+                className="mini-nav-btn"
+                onClick={() =>
+                  setTourIndex((i) => (i <= 0 ? activeTour.stops.length - 1 : i - 1))
+                }
+                aria-label="Punto anterior"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                className="mini-nav-btn"
+                onClick={() => setTourIndex((i) => (i + 1) % activeTour.stops.length)}
+                aria-label="Siguiente punto"
+              >
+                <ChevronRight size={15} />
+              </button>
+              <button
+                type="button"
+                className="mini-nav-btn tour-stop-btn"
+                onClick={() => setTourMode(null)}
+              >
+                <Square size={11} />
+                <span>Detener</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Manual 1..8 Electrical Flow Strip */}
         {currentStepObj && (
           <div className="process-strip" style={{ borderColor: currentStepObj.color }}>
             <div className="process-strip__head">
@@ -257,7 +341,7 @@ export default function App() {
                   onClick={() => setProcessAutoPlay((v) => !v)}
                 >
                   {processAutoPlay ? <Square size={12} /> : <Play size={12} />}
-                  <span>{processAutoPlay ? "Pausar" : "Auto"}</span>
+                  <span>{processAutoPlay ? "Pausar" : "Auto lento"}</span>
                 </button>
                 <button
                   type="button"
@@ -293,30 +377,41 @@ export default function App() {
           </div>
         )}
 
-        {/* ROW 1: Cameras + Recorrido */}
-        <div className="bottom-navbar bottom-navbar--compact" role="toolbar" aria-label="Vistas y controles">
+        {/* COMPACT BOTTOM CONTROL BAR */}
+        <div className="bottom-navbar bottom-navbar--compact" role="toolbar" aria-label="Vistas y recorridos">
           <div className="nav-group">
             {NAV_CAMERAS.map((v) => (
               <button
                 key={v.id}
                 type="button"
-                className={`cam-pill ${activeView === v.id && activeProcessStep === 0 ? "cam-pill--active" : ""}`}
+                className={`cam-pill ${activeView === v.id && !tourMode && activeProcessStep === 0 ? "cam-pill--active" : ""}`}
                 onClick={() => handleSelectView(v.id)}
               >
                 {v.label}
               </button>
             ))}
+          </div>
+
+          <span className="nav-divider" />
+
+          {/* Two Dedicated Slow-Motion Guided Tours */}
+          <div className="nav-group">
             <button
               type="button"
-              className={`tour-pill ${tourActive ? "tour-pill--running" : ""}`}
-              onClick={() => {
-                setProcessAutoPlay(false);
-                setActiveProcessStep(0);
-                setTourActive((v) => !v);
-              }}
+              className={`tour-pill tour-pill--solar ${tourMode === "solar" ? "tour-pill--running" : ""}`}
+              onClick={() => handleToggleTour("solar")}
             >
-              {tourActive ? <Square size={12} /> : <Play size={12} />}
-              <span>{tourActive ? "Detener" : "Recorrido"}</span>
+              {tourMode === "solar" ? <Square size={12} /> : <Sun size={13} />}
+              <span>{tourMode === "solar" ? "Detener Solar" : "Recorrido Solar"}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`tour-pill ${tourMode === "nodes" ? "tour-pill--running" : ""}`}
+              onClick={() => handleToggleTour("nodes")}
+            >
+              {tourMode === "nodes" ? <Square size={12} /> : <Eye size={13} />}
+              <span>{tourMode === "nodes" ? "Detener Nodos" : "Recorrido Nodos"}</span>
             </button>
           </div>
 
@@ -345,7 +440,7 @@ export default function App() {
 
             <button
               type="button"
-              className={`nav-process-btn ${activeProcessStep > 0 ? "nav-process-btn--active" : ""}`}
+              className={`nav-process-btn ${!tourMode && activeProcessStep > 0 ? "nav-process-btn--active" : ""}`}
               onClick={() => {
                 if (activeProcessStep > 0) {
                   setProcessAutoPlay(false);
@@ -356,7 +451,7 @@ export default function App() {
               }}
             >
               <Cpu size={13} />
-              <span>{activeProcessStep > 0 ? `Flujo ${activeProcessStep}/8` : "Flujo 1→8"}</span>
+              <span>{!tourMode && activeProcessStep > 0 ? `Flujo ${activeProcessStep}/8` : "Flujo 1→8"}</span>
             </button>
 
             <label className="inline-slider" title="Hora solar">

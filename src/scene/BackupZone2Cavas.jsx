@@ -12,7 +12,7 @@ import {
 } from "./proceduralTextures";
 import { Node1ElectricalChain } from "./ElectricalProcessRig";
 
-function ShortConduitPulse({ points, color, offset = 0, speed = 0.55 }) {
+function ShortConduitPulse({ points, color, offset = 0, speed = 0.17 }) {
   const ref = useRef();
   const curve = useMemo(
     () => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))),
@@ -82,9 +82,9 @@ export default function BackupZone2Cavas({
   useEffect(() => {
     if (!doorPivotRef.current) return;
     gsap.to(doorPivotRef.current.rotation, {
-      y: doorOpen ? -Math.PI * 0.62 : 0,
-      duration: 1.05,
-      ease: "power3.out",
+      y: doorOpen ? -Math.PI * 0.66 : 0,
+      duration: 1.85,
+      ease: "power2.out",
     });
   }, [doorOpen]);
 

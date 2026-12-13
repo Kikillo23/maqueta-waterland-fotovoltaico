@@ -91,7 +91,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
   },
 ];
 
-function CableTube({ points, color = "#dc2626", radius = 0.022, pulseColor = null, active = false, speed = 0.55 }) {
+function CableTube({ points, color = "#dc2626", radius = 0.022, pulseColor = null, active = false, speed = 0.16 }) {
   const curve = useMemo(
     () => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))),
     [points]

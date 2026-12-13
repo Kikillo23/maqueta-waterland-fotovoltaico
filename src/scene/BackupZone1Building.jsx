@@ -13,7 +13,7 @@ import {
   createSwingMpptTexture,
 } from "./proceduralTextures";
 
-function EnergyPulseOrb({ points, color, speed = 0.35, offset = 0 }) {
+function EnergyPulseOrb({ points, color, speed = 0.14, offset = 0 }) {
   const ref = useRef();
   const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), [points]);
 
@@ -32,7 +32,7 @@ function EnergyPulseOrb({ points, color, speed = 0.35, offset = 0 }) {
   );
 }
 
-function CabinetCable({ points, color = "#dc2626", radius = 0.024, pulseColor = null, speed = 0.5 }) {
+function CabinetCable({ points, color = "#dc2626", radius = 0.024, pulseColor = null, speed = 0.16 }) {
   const curve = useMemo(
     () => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))),
     [points]
@@ -93,15 +93,15 @@ export default function BackupZone1Building({
     if (leftDoorRef.current) {
       gsap.to(leftDoorRef.current.rotation, {
         y: cabinetOpen ? -Math.PI * 0.68 : 0,
-        duration: 1.05,
-        ease: "power3.out",
+        duration: 1.85,
+        ease: "power2.out",
       });
     }
     if (rightDoorRef.current) {
       gsap.to(rightDoorRef.current.rotation, {
         y: cabinetOpen ? Math.PI * 0.68 : 0,
-        duration: 1.05,
-        ease: "power3.out",
+        duration: 1.85,
+        ease: "power2.out",
       });
     }
   }, [cabinetOpen]);
@@ -755,7 +755,7 @@ export default function BackupZone1Building({
               [-7.2, 2.5, 0.2],
             ]}
             color={flowColor}
-            speed={0.45}
+            speed={0.16}
             offset={0}
           />
           <EnergyPulseOrb
@@ -765,7 +765,7 @@ export default function BackupZone1Building({
               [-7.2, 2.5, 0.2],
             ]}
             color={flowColor}
-            speed={0.45}
+            speed={0.16}
             offset={0.5}
           />
         </>
