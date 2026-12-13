@@ -649,7 +649,7 @@ export default function WaterlandPark({ satelliteBlend = 0.22, isNight = false }
         isNight={isNight}
       />
 
-      {/* South-East Service, Pump & Chiller Complex (Plan B / Plan C target!) */}
+      {/* South-East Service, Pump & Chiller Complex (Plan C target!) */}
       <ArchitecturalPavilion
         position={[30.0, 0, 27.2]}
         rotation={[0, 0.04, 0]}
@@ -661,11 +661,13 @@ export default function WaterlandPark({ satelliteBlend = 0.22, isNight = false }
         stuccoTex={stuccoTex}
         isNight={isNight}
       />
+
+      {/* Terracotta Pavilion beside the Octagonal Macaw Aviary (West-Center) */}
       <ArchitecturalPavilion
-        position={[42.6, 0, 13.0]}
-        rotation={[0, 0.02, 0]}
-        width={5.6}
-        depth={13.5}
+        position={[-20.5, 0, -4.8]}
+        rotation={[0, 0.08, 0]}
+        width={4.6}
+        depth={11.0}
         wallHeight={2.8}
         roofHeight={1.4}
         roofTex={roofTex}

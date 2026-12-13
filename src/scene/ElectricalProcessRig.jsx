@@ -12,7 +12,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Cable solar 1 × 6 mm² (#10 AWG XLPE) + Conectores MC4 IP68 + Conduit EMT/IMC 3/4\"",
     detail: "Cada par en serie (2S) genera 108,15 V DC (≤ 150 V tope MPPT). 3 strings paralelos en Nodo 1 (3,72 kWp) y 5 en Nodo 2 (6,20 kWp).",
     color: "#f4b83a",
-    camera: { position: [-14.2, 5.4, -2.2], target: [-20.2, 3.8, -5.8] },
+    camera: { position: [34.5, 6.2, 9.2], target: [42.5, 3.9, 9.2] },
   },
   {
     step: 2,
@@ -22,7 +22,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Portafusibles 1000 V DC (15–20 A) · DPS DC Tipo II (600–800 V) · Seccionador 32 A",
     detail: "Agrupa los strings 2S protegiendo cada cadena contra sobrecorrientes inversas y descargas atmosféricas antes de entrar al MPPT.",
     color: "#f97316",
-    camera: { position: [-13.2, 2.85, -1.1], target: [-18.1, 2.7, -1.2] },
+    camera: { position: [35.6, 2.8, 19.1], target: [41.4, 2.7, 19.1] },
   },
   {
     step: 3,
@@ -32,7 +32,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Salida THHN 4 AWG con terminales de ojo cobre estañado → Breaker DC 100–125 A",
     detail: "Convierte ~108 V DC (43,26 A FV) a bus regulado 48 V / 52 V DC (~71,54 A por MPPT). 1 unidad en Nodo 1 y 2 en Nodo 2.",
     color: "#38bdf8",
-    camera: { position: [-13.0, 2.65, -0.4], target: [-18.1, 2.55, -0.4] },
+    camera: { position: [35.4, 2.6, 18.3], target: [41.4, 2.55, 18.3] },
   },
   {
     step: 4,
@@ -42,7 +42,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Busbar cobre estañado sobre aisladores · Punto común MPPT ↔ Baterías ↔ Inversor",
     detail: "Distribuye y equilibra la corriente continua en 48 V con mínima caída de tensión y máxima seguridad térmica.",
     color: "#ef4444",
-    camera: { position: [-13.1, 2.15, -0.3], target: [-18.1, 1.95, -0.35] },
+    camera: { position: [35.5, 2.1, 18.2], target: [41.4, 1.95, 18.2] },
   },
   {
     step: 5,
@@ -52,7 +52,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Cable THHN 1/0 – 2/0 AWG (< 2 m) ponchado hidráulicamente → Breaker DC 250 A / 125 V",
     detail: "Almacena 19,2 kWh brutos (2 bat.) en Nodo 1 y 28,8 kWh (3 bat.) en Nodo 2. Autonomía garantizada de 6 horas (DoD 85%, η 95%).",
     color: "#22c55e",
-    camera: { position: [-12.9, 1.55, -0.2], target: [-17.8, 1.25, -0.3] },
+    camera: { position: [35.3, 1.5, 18.2], target: [41.0, 1.25, 18.2] },
   },
   {
     step: 6,
@@ -62,7 +62,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Conversión DC 48 V → AC 120/240 V onda senoidal pura · Transferencia < 10 ms",
     detail: "Gestiona automáticamente prioridad Solar → Batería → Red y sincroniza con el BMS de las baterías de litio.",
     color: "#60a5fa",
-    camera: { position: [-13.1, 2.55, -1.0], target: [-18.1, 2.38, -1.08] },
+    camera: { position: [35.5, 2.5, 19.0], target: [41.4, 2.38, 19.0] },
   },
   {
     step: 7,
@@ -72,7 +72,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Cable THHN 8 AWG (principal) y 10–12 AWG (ramal 13 A) · Prensacables IP68",
     detail: "Permite aislar el inversor para mantenimiento sin apagar las cavas mediante el conmutador Bypass manual I–0–II de 63 A.",
     color: "#eab308",
-    camera: { position: [-13.0, 2.55, 0.55], target: [-18.1, 2.45, 0.52] },
+    camera: { position: [35.4, 2.5, 17.3], target: [41.4, 2.45, 17.3] },
   },
   {
     step: 8,
@@ -82,7 +82,7 @@ export const ELECTRICAL_PROCESS_STEPS = [
     cable: "Soft Starter (-40% LRA) + Cobre desnudo #6 AWG → 2 barras Copperweld 254 µm",
     detail: "Suaviza el arranque del compresor 220 V / 13 A y aterriza marcos, rieles y gabinetes con soldadura exotérmica (< 5 Ω).",
     color: "#10b981",
-    camera: { position: [-12.8, 2.4, -7.2], target: [-19.8, 1.4, -9.2] },
+    camera: { position: [34.0, 2.4, 8.2], target: [42.0, 1.5, 6.8] },
   },
 ];
 

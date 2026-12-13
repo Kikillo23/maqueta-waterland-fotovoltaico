@@ -392,6 +392,14 @@ export default function EngineeringDrawer({ open, onClose, activePhaseId, onSele
               </figure>
             </div>
 
+            <h3 className="section-heading">Mapa de ubicación exacta (Nodos y Gabinetes IP65)</h3>
+            <figure className="ref-figure">
+              <img src="/reference/mapa-ubicacion-exacta.jpg" alt="Ubicación exacta Cava Petit, Cuarto de Datos y Gabinetes IP65" />
+              <figcaption>
+                Verde derecha: Cava «Petit» · Flecha roja derecha: Gabinete IP65 Nodo 1 · Verde izquierda: Cuarto de Datos · Flecha roja izquierda: Gabinete IP65 Nodo 2
+              </figcaption>
+            </figure>
+
             <h3 className="section-heading">Propuesta visual y ubicación satelital</h3>
             <figure className="ref-figure">
               <img src="/reference/propuesta-cavas.jpg" alt="Propuesta visual Sistema Solar en Cavas" />

@@ -219,28 +219,37 @@ export default function BackupZone1Building({
         </mesh>
       </group>
 
-      {/* Architectural fascia band + crisp sign */}
+      {/* Architectural fascia band + crisp sign on SW Cuarto de Datos */}
       <mesh position={[0, 3.68, 0]} castShadow>
         <boxGeometry args={[10.8, 0.28, 23.0]} />
         <meshStandardMaterial color="#183454" roughness={0.58} />
       </mesh>
-      <mesh position={[6.95, 3.22, -3.2]} rotation={[0, Math.PI / 2, 0]}>
+      <mesh position={[-6.95, 3.22, 4.8]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[2.2, 0.54]} />
         <meshStandardMaterial map={signTex} roughness={0.45} />
       </mesh>
 
       {/* ================================================================= */}
       {/* DOUBLE-PITCHED ACEROLIT ROOF (23,54 m) + COPLANAR 2S×5P ARRAY     */}
+      {/* (Paneles sobre faldón SO directo encima del Cuarto de Datos)      */}
       {/* ================================================================= */}
-      {/* East-facing slope (+X) — holds 10 panels (11.520 m) coplanar with 12–15 cm clearance */}
+      {/* East/NE-facing slope (+X) */}
       <group position={[2.78, 4.46, 0]} rotation={[0, 0, -roofAngle]}>
         <mesh castShadow receiveShadow>
           <boxGeometry args={[5.95, 0.18, 23.54]} />
           <meshStandardMaterial map={roofTex} color="#e0703b" roughness={0.58} metalness={0.14} />
         </mesh>
+      </group>
+
+      {/* West/SW-facing slope (-X) — holds 10 panels (2S×5P = 11.520 m) directly above Cuarto de Datos & Gabinete IP65 */}
+      <group position={[-2.78, 4.46, 0]} rotation={[0, 0, roofAngle]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[5.95, 0.18, 23.54]} />
+          <meshStandardMaterial map={roofTex} color="#d66634" roughness={0.58} metalness={0.14} />
+        </mesh>
 
         {hasSystem && (
-          <group position={[0, 0.18, 0]}>
+          <group position={[0, 0.18, 1.5]}>
             {/* Anodized marine aluminum rails (>= 20 um) */}
             {[-0.65, 0.65].map((rx, i) => (
               <mesh key={`rail-n2-${i}`} position={[rx, -0.04, 0]} castShadow>
@@ -274,14 +283,6 @@ export default function BackupZone1Building({
         )}
       </group>
 
-      {/* West-facing slope (-X) */}
-      <group position={[-2.78, 4.46, 0]} rotation={[0, 0, roofAngle]}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[5.95, 0.18, 23.54]} />
-          <meshStandardMaterial map={roofTex} color="#d66634" roughness={0.58} metalness={0.14} />
-        </mesh>
-      </group>
-
       {/* Roof ridge cap */}
       <mesh position={[0, 5.15, 0]} castShadow>
         <boxGeometry args={[0.42, 0.2, 23.6]} />
@@ -289,9 +290,9 @@ export default function BackupZone1Building({
       </mesh>
 
       {/* ================================================================= */}
-      {/* SALA SERVIDORES & GABINETE IP65 CUTAWAY (REAL TURQUOISE/WHITE!)   */}
+      {/* SALA SERVIDORES CUTAWAY — LADO SUROESTE (CUADRO VERDE IZQUIERDO!) */}
       {/* ================================================================= */}
-      <group position={[5.6, 0.36, -3.2]}>
+      <group position={[-5.6, 0.36, 4.8]} rotation={[0, Math.PI, 0]}>
         {/* 30 cm Elevated White-Tiled Floor Plinth (protección agua de baldeo) */}
         <mesh position={[0, 0.15, 0]} receiveShadow castShadow>
           <boxGeometry args={[2.6, 0.3, 6.4]} />
@@ -417,8 +418,11 @@ export default function BackupZone1Building({
         {/* ================================================================= */}
       </group>
 
+      {/* ================================================================= */}
+      {/* GABINETE INDEPENDIENTE IP65 NODO 2 — LADO SO (FLECHA ROJA IZQ.!)  */}
+      {/* ================================================================= */}
       {hasSystem && (
-        <group position={[7.8, 0.0, 1.8]}>
+        <group position={[-7.8, 0.0, 0.2]} rotation={[0, Math.PI, 0]}>
           {/* Dedicated Standalone Concrete Pad + 30 cm AISI 316 Anti-Washdown Base */}
           <mesh position={[-0.2, 0.1, 0]} receiveShadow castShadow>
             <boxGeometry args={[2.1, 0.2, 3.3]} />
@@ -709,8 +713,8 @@ export default function BackupZone1Building({
         </group>
       )}
 
-      {/* Keep group structure valid by opening a small dummy group for the interior light below */}
-      <group position={[5.6, 0.36, -3.2]}>
+      {/* Keep interior light aligned with SW Sala Servidores */}
+      <group position={[-5.6, 0.36, 4.8]} rotation={[0, Math.PI, 0]}>
 
         <pointLight
           position={[0.2, 2.7, 0]}
@@ -721,14 +725,14 @@ export default function BackupZone1Building({
         />
       </group>
 
-      {/* Local Solar DC -> MPPT -> Technical Room Pulses */}
+      {/* Local Solar DC -> Standalone IP65 Cabinet Pulses (SW side) */}
       {hasSystem && (
         <>
           <EnergyPulseOrb
             points={[
-              [3.5, 4.65, -3.2],
-              [5.1, 3.8, -3.2],
-              [5.1, 2.35, -2.0],
+              [-3.6, 4.65, 0.2],
+              [-6.2, 3.8, 0.2],
+              [-7.2, 2.5, 0.2],
             ]}
             color={flowColor}
             speed={0.45}
@@ -736,9 +740,9 @@ export default function BackupZone1Building({
           />
           <EnergyPulseOrb
             points={[
-              [3.5, 4.65, -3.2],
-              [5.1, 3.8, -3.2],
-              [5.1, 2.35, -2.0],
+              [-3.6, 4.65, 0.2],
+              [-6.2, 3.8, 0.2],
+              [-7.2, 2.5, 0.2],
             ]}
             color={flowColor}
             speed={0.45}

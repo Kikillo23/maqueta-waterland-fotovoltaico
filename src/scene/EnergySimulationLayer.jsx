@@ -16,7 +16,6 @@ function AnimatedPowerCorridor({
   showLabels = true,
   statusTone = "normal",
 }) {
-  // Use sharp-cornered polyline segments (catmull with low tension / CurvePath) so routes hug dry roads without bowing into pools!
   const curve = useMemo(() => {
     const path = new THREE.CurvePath();
     for (let i = 0; i < points.length - 1; i++) {
@@ -94,14 +93,14 @@ export default function EnergySimulationLayer({
   const beaconRef = useRef();
   const softStarterRingRef = useRef();
 
-  // Wireless BMS telemetry arc strictly over dry central walkway (west of pools, east of aviary)
+  // Wireless BMS telemetry arc strictly along the SOUTHERN dry edge (never over pools or aviary!)
   const bmsArcPoints = useMemo(() => {
     const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-16.9, 3.6, -0.3),
-      new THREE.Vector3(-13.5, 9.2, 13.5),
-      new THREE.Vector3(-17.1, 3.6, 26.9)
+      new THREE.Vector3(40.2, 3.6, 18.2),
+      new THREE.Vector3(6.0, 9.5, 40.5),
+      new THREE.Vector3(-30.7, 3.6, 34.7)
     );
-    return curve.getPoints(32);
+    return curve.getPoints(36);
   }, []);
 
   useFrame((state) => {
@@ -129,10 +128,9 @@ export default function EnergySimulationLayer({
   return (
     <group>
       {/* ================================================================= */}
-      {/* ACOMETIDA COMERCIAL / SUBESTACIÓN EN PERÍMETRO SECO NORESTE       */}
-      {/* (Completamente alejada de estanques y fauna marina)               */}
+      {/* ACOMETIDA COMERCIAL EN PERÍMETRO SECO ESTE (BORDE ESTACIONAMIENTO)*/}
       {/* ================================================================= */}
-      <group position={[45.5, 0, -34.5]}>
+      <group position={[47.2, 0, -28.0]}>
         <mesh position={[0, 0.14, 0]} receiveShadow>
           <boxGeometry args={[3.4, 0.28, 4.0]} />
           <meshStandardMaterial color="#8c949c" roughness={0.88} />
@@ -153,57 +151,51 @@ export default function EnergySimulationLayer({
           <Html position={[0, 3.6, 0]} center distanceFactor={62} zIndexRange={[9, 0]}>
             <div className={`grid-badge ${gridOutage ? "grid-badge--down" : ""}`}>
               <strong>{gridOutage ? "Red Comercial: CORTE" : "Acometida Red Comercial"}</strong>
-              <span>{gridOutage ? "Nodos independientes 48 V activos" : "Rutas perimetrales secas (0% piscinas)"}</span>
+              <span>{gridOutage ? "Nodos independientes 48 V activos" : "Perímetro seco este/sur (0% piscinas)"}</span>
             </div>
           </Html>
         )}
       </group>
 
       {/* ================================================================= */}
-      {/* 1. RUTA SECA PERIMETRAL NORTE -> CORREDOR CENTRAL -> GABINETE N1  */}
-      {/* (7.8 m al norte de piscina superior, 8 m al oeste de delfinario)  */}
+      {/* 1. RUTA SECA ESTE -> GABINETE INDEPENDIENTE NODO 1 (FLECHA DER.)  */}
       {/* ================================================================= */}
       <AnimatedPowerCorridor
         points={[
-          [44.2, 0.45, -34.5],
-          [16.0, 0.45, -34.5],
-          [-10.8, 0.45, -34.5],
-          [-10.8, 0.45, -16.0],
-          [-10.8, 0.45, -0.3],
-          [-16.2, 1.25, -0.3],
+          [47.2, 0.45, -26.0],
+          [47.2, 0.45, 0.0],
+          [47.2, 0.45, 18.2],
+          [41.4, 1.25, 18.2],
         ]}
         color="#38bdf8"
         active={!gridOutage}
-        speed={0.18}
-        orbCount={6}
+        speed={0.22}
+        orbCount={5}
         radius={0.11}
         label={
           gridOutage
             ? `Nodo 1 Autónomo · LiFePO₄ ${Math.round(socPercent)}% (${phase.loadNode1Kw.toFixed(2)} kW)`
-            : `Ruta Seca Norte → Gabinete Nodo 1 · PV ${pvNode1Kw.toFixed(1)} kW`
+            : `Perímetro Seco Este → Gabinete Nodo 1 · PV ${pvNode1Kw.toFixed(1)} kW`
         }
-        labelPosIndex={2}
+        labelPosIndex={1}
         showLabels={showLabels}
         statusTone={gridOutage ? "backup" : "grid"}
       />
 
       {/* ================================================================= */}
-      {/* 2. RUTA SECA PERIMETRAL ESTE Y SUR -> GABINETE INDEPENDIENTE N2   */}
-      {/* (9 m al este de la laguna y 9 m al sur de graderías/piscinas)     */}
+      {/* 2. RUTA SECA PERIMETRAL SUR -> GABINETE INDEPENDIENTE NODO 2 (SO) */}
       {/* ================================================================= */}
       <AnimatedPowerCorridor
         points={[
-          [46.8, 0.45, -33.5],
-          [46.8, 0.45, 0.0],
-          [46.8, 0.45, 37.5],
-          [14.0, 0.45, 37.5],
-          [-12.2, 0.45, 37.5],
-          [-12.2, 0.45, 27.0],
-          [-16.5, 1.25, 27.0],
+          [47.2, 0.45, 18.2],
+          [47.2, 0.45, 38.6],
+          [10.0, 0.45, 38.6],
+          [-30.7, 0.45, 38.6],
+          [-30.7, 1.25, 35.4],
         ]}
         color="#38bdf8"
         active={!gridOutage}
-        speed={0.15}
+        speed={0.16}
         orbCount={7}
         radius={0.11}
         label={
@@ -211,15 +203,15 @@ export default function EnergySimulationLayer({
             ? "Nodo 2: Sin PV en Piloto (solo Red)"
             : gridOutage
             ? `Nodo 2 Autónomo · LiFePO₄ ${Math.round(socPercent)}% (${phase.loadNode2Kw.toFixed(2)} kW)`
-            : `Ruta Seca Perimetral → Gabinete Nodo 2 · PV ${pvNode2Kw.toFixed(1)} kW`
+            : `Perímetro Seco Sur → Gabinete Nodo 2 · PV ${pvNode2Kw.toFixed(1)} kW`
         }
-        labelPosIndex={3}
+        labelPosIndex={2}
         showLabels={showLabels}
         statusTone={!hasNode2 ? "danger" : gridOutage ? "backup" : "grid"}
       />
 
       {/* ================================================================= */}
-      {/* 3. ENLACE INALÁMBRICO BMS (SIN ZANJAS · 100% SOBRE ZONA SECA)     */}
+      {/* 3. ENLACE INALÁMBRICO BMS (BORDE SUR — 0% SOBRE PISCINAS/AVIARIO) */}
       {/* ================================================================= */}
       {hasNode2 && (
         <group>
@@ -233,9 +225,9 @@ export default function EnergySimulationLayer({
             gapSize={0.6}
           />
           {showLabels && (
-            <Html position={[-13.5, 7.6, 13.5]} center distanceFactor={64} zIndexRange={[8, 0]}>
+            <Html position={[6.0, 7.6, 40.5]} center distanceFactor={64} zIndexRange={[8, 0]}>
               <div className={`flow-chip ${gridOutage ? "flow-chip--backup" : "flow-chip--solar"}`}>
-                2 Gabinetes Independientes · Sin zanjas ni cruce en piscinas
+                2 Gabinetes Independientes · Monitoreo BMS (0% sobre piscinas)
               </div>
             </Html>
           )}
@@ -248,8 +240,8 @@ export default function EnergySimulationLayer({
       {isPlanC && (
         <AnimatedPowerCorridor
           points={[
-            [-12.2, 0.55, 37.0],
-            [30.0, 0.55, 37.0],
+            [47.2, 0.55, 38.0],
+            [30.0, 0.55, 38.0],
             [30.0, 1.4, 33.2],
           ]}
           color="#f97316"
@@ -264,9 +256,9 @@ export default function EnergySimulationLayer({
         />
       )}
 
-      {/* 5. Soft Starter Pulse Ring on Cava «Petit» */}
+      {/* 5. Soft Starter Pulse Ring on Cava «Petit» (North end of East Galpón!) */}
       {isSoftStart && (
-        <group position={[-19.2, 0.45, -10.0]}>
+        <group position={[41.2, 0.45, 6.8]}>
           <mesh ref={softStarterRingRef} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[1.4, 2.0, 36]} />
             <meshBasicMaterial color="#22c55e" transparent opacity={0.8} side={THREE.DoubleSide} />
