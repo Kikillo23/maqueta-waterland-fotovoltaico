@@ -96,9 +96,9 @@ export default function EnergySimulationLayer({
   // Wireless BMS telemetry arc strictly along the SOUTHERN dry edge (never over pools or aviary!)
   const bmsArcPoints = useMemo(() => {
     const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(40.2, 3.6, 18.2),
-      new THREE.Vector3(6.0, 9.5, 40.5),
-      new THREE.Vector3(-30.7, 3.6, 34.7)
+      new THREE.Vector3(41.8, 3.6, 18.7),
+      new THREE.Vector3(6.0, 9.5, 41.2),
+      new THREE.Vector3(-29.15, 3.6, 36.3)
     );
     return curve.getPoints(36);
   }, []);
@@ -164,8 +164,8 @@ export default function EnergySimulationLayer({
         points={[
           [47.2, 0.45, -26.0],
           [47.2, 0.45, 0.0],
-          [47.2, 0.45, 18.2],
-          [41.4, 1.25, 18.2],
+          [47.2, 0.45, 18.7],
+          [42.8, 1.25, 18.7],
         ]}
         color="#38bdf8"
         active={!gridOutage}
@@ -187,11 +187,11 @@ export default function EnergySimulationLayer({
       {/* ================================================================= */}
       <AnimatedPowerCorridor
         points={[
-          [47.2, 0.45, 18.2],
-          [47.2, 0.45, 38.6],
-          [10.0, 0.45, 38.6],
-          [-30.7, 0.45, 38.6],
-          [-30.7, 1.25, 35.4],
+          [47.2, 0.45, 18.7],
+          [47.2, 0.45, 39.2],
+          [10.0, 0.45, 39.2],
+          [-29.15, 0.45, 39.2],
+          [-29.15, 1.25, 36.6],
         ]}
         color="#38bdf8"
         active={!gridOutage}

@@ -141,8 +141,8 @@ export default function BackupZone1Building({
 
   return (
     <group
-      position={[-24.5, 0, 30.0]}
-      rotation={[0, 0.62, 0]}
+      position={[-23.5, 0, 32.5]}
+      rotation={[0, 0.56, 0]}
       onClick={(e) => {
         e.stopPropagation();
         onSelect("node2");
@@ -292,7 +292,7 @@ export default function BackupZone1Building({
       {/* ================================================================= */}
       {/* SALA SERVIDORES CUTAWAY — LADO SUROESTE (CUADRO VERDE IZQUIERDO!) */}
       {/* ================================================================= */}
-      <group position={[-5.6, 0.36, 4.8]} rotation={[0, Math.PI, 0]}>
+      <group position={[-4.8, 0.36, 3.6]} rotation={[0, Math.PI, 0]}>
         {/* 30 cm Elevated White-Tiled Floor Plinth (protección agua de baldeo) */}
         <mesh position={[0, 0.15, 0]} receiveShadow castShadow>
           <boxGeometry args={[2.6, 0.3, 6.4]} />
@@ -422,7 +422,7 @@ export default function BackupZone1Building({
       {/* GABINETE INDEPENDIENTE IP65 NODO 2 — LADO SO (FLECHA ROJA IZQ.!)  */}
       {/* ================================================================= */}
       {hasSystem && (
-        <group position={[-7.8, 0.0, 0.2]} rotation={[0, Math.PI, 0]}>
+        <group position={[-6.8, 0.0, 0.2]} rotation={[0, Math.PI, 0]}>
           {/* Dedicated Standalone Concrete Pad + 30 cm AISI 316 Anti-Washdown Base */}
           <mesh position={[-0.2, 0.1, 0]} receiveShadow castShadow>
             <boxGeometry args={[2.1, 0.2, 3.3]} />
@@ -714,7 +714,7 @@ export default function BackupZone1Building({
       )}
 
       {/* Keep interior light aligned with SW Sala Servidores */}
-      <group position={[-5.6, 0.36, 4.8]} rotation={[0, Math.PI, 0]}>
+      <group position={[-4.8, 0.36, 3.6]} rotation={[0, Math.PI, 0]}>
 
         <pointLight
           position={[0.2, 2.7, 0]}
@@ -751,30 +751,50 @@ export default function BackupZone1Building({
         </>
       )}
 
-      {/* Interactive 3D Pin Label */}
+      {/* Interactive 3D Pin Labels: Cuarto de Datos (Green SW) & Gabinete IP65 Nodo 2 (Red Arrow SW) */}
       {showLabels && (
-        <Html position={[0, 7.6, 0]} center distanceFactor={55} zIndexRange={[10, 0]}>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect("node2");
-            }}
-            className={`map-pin ${isSelected ? "map-pin--active" : ""}`}
-          >
-            <span className="map-pin__dot" />
-            <span className="map-pin__text">
-              <strong>
-                Nodo 2 · Datos/Telecom {hasSystem ? `(${nodeKwp} kWp)` : "(Sin PV en Piloto)"}
-              </strong>
-              <small>
-                {hasSystem
-                  ? `${panelCount}×620 Wp · ${batteryCount} bat. · ${phase.ac24kActive ? "CON A/A 24k BTU" : "SIN A/A"}`
-                  : "Activa Opción 1A o 1B para respaldar Telecom"}
-              </small>
-            </span>
-          </button>
-        </Html>
+        <>
+          <Html position={[-3.2, 6.8, 3.6]} center distanceFactor={55} zIndexRange={[10, 0]}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect("node2");
+              }}
+              className={`map-pin ${isSelected ? "map-pin--active" : ""}`}
+            >
+              <span className="map-pin__dot" style={{ background: "#22c55e", boxShadow: "0 0 8px #22c55e" }} />
+              <span className="map-pin__text">
+                <strong>
+                  Nodo 2 · Cuarto de Datos {hasSystem ? `(${nodeKwp} kWp)` : "(Sin PV)"}
+                </strong>
+                <small>
+                  {hasSystem
+                    ? `${panelCount}×620 Wp · ${phase.ac24kActive ? "CON A/A 24k BTU" : "SIN A/A"}`
+                    : "Activa Opción 1A o 1B"}
+                </small>
+              </span>
+            </button>
+          </Html>
+          {hasSystem && (
+            <Html position={[-6.8, 4.4, 0.2]} center distanceFactor={55} zIndexRange={[10, 0]}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect("node2");
+                }}
+                className="map-pin"
+              >
+                <span className="map-pin__dot" style={{ background: "#ef4444", boxShadow: "0 0 8px #ef4444" }} />
+                <span className="map-pin__text">
+                  <strong>Gabinete IP65 · Nodo 2</strong>
+                  <small>{batteryCount} bat. 48V · 2×MPPT · SPI 12kW</small>
+                </span>
+              </button>
+            </Html>
+          )}
+        </>
       )}
     </group>
   );

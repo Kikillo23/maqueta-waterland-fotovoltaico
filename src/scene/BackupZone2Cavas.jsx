@@ -123,7 +123,7 @@ export default function BackupZone2Cavas({
 
   return (
     <group
-      position={[42.8, 0, 12.0]}
+      position={[43.2, 0, 12.2]}
       rotation={[0, Math.PI, 0]}
       onClick={(e) => {
         e.stopPropagation();
@@ -355,9 +355,9 @@ export default function BackupZone2Cavas({
 
       {/* ================================================================= */}
       {/* GABINETE INDEPENDIENTE IP65 — EXTREMO SUR (FLECHA ROJA DERECHA!)  */}
-      {/* World Pos ≈ [40.2, 0, 18.2], frente mirando al Oeste (-X)         */}
+      {/* World Pos ≈ [41.8, 0, 18.7], frente mirando al Oeste (-X)         */}
       {/* ================================================================= */}
-      <group position={[2.6, 0.0, -6.2]}>
+      <group position={[1.4, 0.0, -6.5]}>
         {/* Standalone Concrete Pad + 30 cm Anti-Washdown AISI 316 Base */}
         <mesh position={[-0.25, 0.12, 0]} receiveShadow castShadow>
           <boxGeometry args={[2.5, 0.24, 3.6]} />
@@ -468,26 +468,42 @@ export default function BackupZone2Cavas({
         />
       </group>
 
-      {/* Interactive 3D Pin Label */}
+      {/* Interactive 3D Pin Labels: Cava Petit (Green North) & Gabinete IP65 (Red Arrow South) */}
       {showLabels && (
-        <Html position={[0, 6.4, 1.0]} center distanceFactor={55} zIndexRange={[10, 0]}>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect("node1");
-            }}
-            className={`map-pin ${isSelected ? "map-pin--active" : ""}`}
-          >
-            <span className="map-pin__dot" />
-            <span className="map-pin__text">
-              <strong>Nodo 1 · Cava «Petit» ({nodeKwp} kWp)</strong>
-              <small>
-                {panelCount}×620 Wp (2S×3P) · {batteryCount} bat. · Gabinete Sur
-              </small>
-            </span>
-          </button>
-        </Html>
+        <>
+          <Html position={[0.2, 5.8, 5.2]} center distanceFactor={55} zIndexRange={[10, 0]}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect("node1");
+              }}
+              className={`map-pin ${isSelected ? "map-pin--active" : ""}`}
+            >
+              <span className="map-pin__dot" style={{ background: "#22c55e", boxShadow: "0 0 8px #22c55e" }} />
+              <span className="map-pin__text">
+                <strong>Nodo 1 · Cava «Petit» ({nodeKwp} kWp)</strong>
+                <small>{panelCount}×620 Wp (2S×3P) · 220V/13A</small>
+              </span>
+            </button>
+          </Html>
+          <Html position={[1.4, 4.4, -6.5]} center distanceFactor={55} zIndexRange={[10, 0]}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect("node1");
+              }}
+              className="map-pin"
+            >
+              <span className="map-pin__dot" style={{ background: "#ef4444", boxShadow: "0 0 8px #ef4444" }} />
+              <span className="map-pin__text">
+                <strong>Gabinete IP65 · Nodo 1</strong>
+                <small>{batteryCount} bat. 48V · MPPT · SPI</small>
+              </span>
+            </button>
+          </Html>
+        </>
       )}
     </group>
   );
