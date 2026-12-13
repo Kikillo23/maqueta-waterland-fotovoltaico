@@ -1,53 +1,52 @@
 import { useState } from "react";
-import {
-  X,
-  ShieldCheck,
-  Zap,
-  Table2,
-  Images,
-  Cpu,
-  BatteryCharging,
-  Sun,
-  Leaf,
-  Wrench,
-  DollarSign,
-} from "lucide-react";
-import {
-  SITE_INFO,
-  PHASES,
-  DIRECT_COMPARISON,
-  MPPT_STRINGS_TABLE,
-  ECONOMIC_SUMMARY,
-  CABLING_TABLE,
-  MASTER_LOAD_TABLE,
-  MARINE_AND_FAUNA_CRITERIA,
-  MAINTENANCE_PLAN,
-  ECOLOGICAL_IMPACT,
-} from "../data/waterlandData";
+import { X, Zap, Images, BatteryCharging, Cpu } from "lucide-react";
+import { PHASES } from "../data/waterlandData";
 
 const TABS = [
-  { id: "resumen", label: "Resumen y costos", icon: DollarSign },
-  { id: "strings", label: "Strings y BOM", icon: Cpu },
-  { id: "cargas", label: "Tabla 108,77 kW", icon: Table2 },
-  { id: "marino", label: "Fauna y mant.", icon: ShieldCheck },
+  { id: "cuartos", label: "Cuartos y voltajes", icon: Zap },
   { id: "referencia", label: "Fotos de campo", icon: Images },
 ];
 
-export default function EngineeringDrawer({ open, onClose, activePhaseId, onSelectPhase }) {
-  const [tab, setTab] = useState("resumen");
+const SWING_SPECS = [
+  {
+    name: "Panel Solar Monocristalino N-Type 620 W",
+    spec: "620 W · 132 celdas (6 × 22) · 2,38 × 1,13 m · Arreglo en pares 2S (108 V DC)",
+  },
+  {
+    name: "Batería de Litio Rack LiFePO₄ 48 V / 200 Ah",
+    spec: "48 V DC · 200 Ah (9,6 kWh c/u) · Montaje rack con breaker frontal y BMS",
+  },
+  {
+    name: "Inversor Híbrido SPI Series (12 kW / 5 kW)",
+    spec: "Entrada 48 V DC · Salida onda pura 110 V / 220 V AC · Cambio automático",
+  },
+  {
+    name: "Controlador Solar MPPT 100 A",
+    spec: "Carga máx. 100 A · Entrada FV hasta 150 V DC · Regulación automática 48 V",
+  },
+];
+
+export default function EngineeringDrawer({ open, onClose, activePhaseId }) {
+  const [tab, setTab] = useState("cuartos");
 
   if (!open) return null;
 
+  const phase = PHASES[activePhaseId] || PHASES["1A"];
+  const totalPanels = phase.panelsNode1 + phase.panelsNode2;
+  const totalBat = phase.batteriesNode1 + phase.batteriesNode2;
+  const totalMppt = phase.mpptNode1 + phase.mpptNode2;
+
   return (
-    <aside className="drawer" aria-label="Informe consolidado Swing Energy">
+    <aside className="drawer" aria-label="Resumen por cuarto y equipos Swing Energy">
       <div className="drawer__header">
         <div>
-          <h2 className="drawer__title">Informe Consolidado · Swing Energy</h2>
+          <span className="swing-badge">Catálogo Swing Energy · Autonomía 6 h</span>
+          <h2 className="drawer__title">Respaldo Solar por Cuarto</h2>
           <p className="drawer__subtitle">
-            {SITE_INFO.park} · {SITE_INFO.location} · {SITE_INFO.date}
+            Parque Waterland Mundo Marino · {phase.ac24kActive ? "Opción 1A (Con A/A)" : "Opción 1B (Sin A/A)"}
           </p>
         </div>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar informe técnico">
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar resumen">
           <X size={18} />
         </button>
       </div>
@@ -69,350 +68,169 @@ export default function EngineeringDrawer({ open, onClose, activePhaseId, onSele
       </nav>
 
       <div className="drawer__body">
-        {tab === "resumen" && (
+        {tab === "cuartos" && (
           <div className="drawer__section">
             <div className="kpi-grid">
               <div className="kpi-box">
-                <span className="kpi-box__label">Total consolidado Fase 1A</span>
-                <strong className="kpi-box__val">16 × 620 Wp (9,92 kWp)</strong>
+                <span className="kpi-box__label">Paneles 620 W</span>
+                <strong className="kpi-box__val">{totalPanels} unidades</strong>
               </div>
               <div className="kpi-box">
-                <span className="kpi-box__label">Banco LiFePO₄ 48V / 200Ah</span>
-                <strong className="kpi-box__val">5 baterías (48,0 kWh)</strong>
+                <span className="kpi-box__label">Baterías 48 V / 200 Ah</span>
+                <strong className="kpi-box__val">{totalBat} unidades</strong>
               </div>
               <div className="kpi-box">
-                <span className="kpi-box__label">Demanda total parque</span>
-                <strong className="kpi-box__val">108,77 kW · 2.468,68 kWh/d</strong>
+                <span className="kpi-box__label">MPPT 100 A / 150 V</span>
+                <strong className="kpi-box__val">{totalMppt} unidades</strong>
               </div>
               <div className="kpi-box">
-                <span className="kpi-box__label">Diseño Margarita</span>
-                <strong className="kpi-box__val">5,2 HSP · PR 0,80 · DoD 85%</strong>
+                <span className="kpi-box__label">Inversores SPI</span>
+                <strong className="kpi-box__val">2 unidades</strong>
               </div>
             </div>
 
-            <h3 className="section-heading">Comparación directa: Nodo 1 vs. Nodo 2 (6 horas)</h3>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Parámetro</th>
-                    <th>Nodo 1: Cava «Petit»</th>
-                    <th>Nodo 2: Datos / Telecom</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DIRECT_COMPARISON.map((row) => (
-                    <tr key={row.param}>
-                      <td>{row.param}</td>
-                      <td className="num">{row.node1}</td>
-                      <td className="num">{row.node2}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <h3 className="section-heading">Resumen económico — Equipos principales Swing Energy</h3>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Partida</th>
-                    <th>Cant.</th>
-                    <th>Unit.</th>
-                    <th>Opción A (2×12 kW)</th>
-                    <th>Opción B (5+12 kW)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ECONOMIC_SUMMARY.map((r) => (
-                    <tr key={r.item} className={r.isTotal ? "row-total" : ""}>
-                      <td>{r.item}</td>
-                      <td className="num">{r.qty}</td>
-                      <td className="num">{r.unit}</td>
-                      <td className="num">{r.optA}</td>
-                      <td className="num">{r.optB}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="intro-copy">
-              Frente a dos kits cerrados Swing Auyantepuy ($15.790 c/u = $31.580 USD con solo 4 baterías y exigiendo sumar
-              una 5ª batería de $2.915 USD), el esquema modular por nodos ahorra más de $8.000 USD con autonomía real de 6 h.
-            </p>
-
-            <h3 className="section-heading">Hoja de ruta por fases (clic para activar en 3D)</h3>
-            <div className="phase-list">
-              {Object.values(PHASES).map((p) => {
-                const selected = p.id === activePhaseId;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => onSelectPhase(p.id)}
-                    className={`phase-row ${selected ? "phase-row--active" : ""}`}
-                  >
-                    <div className="phase-row__top">
-                      <span className="phase-badge" style={{ background: p.badgeColor }} />
-                      <strong>{p.label}</strong>
-                      <span className="phase-row__meta">{p.investmentRange}</span>
-                    </div>
-                    <p className="phase-row__desc">{p.scope}</p>
-                    <div className="phase-row__foot">
-                      <span>
-                        <Sun size={12} /> {p.panelsNode1 + p.panelsNode2}×620 Wp ({p.pvPowerKwp.toFixed(2)} kWp)
-                      </span>
-                      <span>
-                        <BatteryCharging size={12} /> {p.batteryModulesTotal} bat. ({p.grossKwh.toFixed(1)} kWh)
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {tab === "strings" && (
-          <div className="drawer__section">
-            <h3 className="section-heading">Arreglo de strings 2S y controladores MPPT (Tope 150 V DC)</h3>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Controlador</th>
-                    <th>Paneles</th>
-                    <th>Arreglo</th>
-                    <th>Vmáx est.</th>
-                    <th>Imp FV</th>
-                    <th>I @ 48 V</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MPPT_STRINGS_TABLE.map((r) => (
-                    <tr key={r.controller} className={r.isTotal ? "row-total" : ""}>
-                      <td>{r.controller}</td>
-                      <td className="num">{r.panels}</td>
-                      <td className="num">{r.array}</td>
-                      <td className="num">{r.vmax}</td>
-                      <td className="num">{r.imp}</td>
-                      <td className="num">{r.i48v}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="intro-copy">
-              <strong>Nota técnica:</strong> 3 paneles en serie (3S) alcanzarían <strong>162,23 V DC</strong> (Voc 51,5 V ×
-              1,05), superando el límite de 150 V DC de los controladores MPPT 100 A del catálogo. Por ello se adopta
-              estrictamente arreglo <strong>2S (108,15 V DC)</strong>.
-            </p>
-
-            <h3 className="section-heading">Dimensiones físicas en techos Acerolit (Módulo 2,382 × 1,134 m · 32,5 kg)</h3>
-            <div className="kpi-grid">
-              <div className="kpi-box">
-                <span className="kpi-box__label">Techo Galpón Cavas (16,69 m)</span>
-                <strong className="kpi-box__val">6,904 m ocup. · 9,786 m libres</strong>
-                <p className="intro-copy">6 módulos = 195,0 kg (20 mm mid-clamp)</p>
+            {/* NODO 1: CAVA PETIT */}
+            <div className="room-card">
+              <div className="room-card__head">
+                <div>
+                  <span className="room-card__tag">Nodo 1 · Galpón de Cavas</span>
+                  <h3>Cava «Petit» y Gabinete Lateral</h3>
+                </div>
+                <span className="voltage-badge">220 V AC</span>
               </div>
-              <div className="kpi-box">
-                <span className="kpi-box__label">Techo Cuarto Datos (23,54 m)</span>
-                <strong className="kpi-box__val">11,520 m ocup. · 12,020 m libres</strong>
-                <p className="intro-copy">10 módulos = 325,0 kg (20 mm mid-clamp)</p>
+
+              <div className="room-card__group">
+                <span className="zone-card__sub">
+                  <BatteryCharging size={13} /> Qué hay en el cuarto / gabinete
+                </span>
+                <ul className="equip-list">
+                  <li>{phase.panelsNode1} × Panel Solar Swing Energy 620 W (108 V DC)</li>
+                  <li>{phase.mpptNode1} × Controlador MPPT 100 A / 150 V</li>
+                  <li>{phase.batteriesNode1} × Batería Rack LiFePO₄ 48 V / 200 Ah</li>
+                  <li>1 × Inversor Híbrido SPI (48 V DC → 220 V AC)</li>
+                  <li>1 × Soft Starter monofásico 220 V</li>
+                </ul>
+              </div>
+
+              <div className="room-card__group">
+                <span className="zone-card__sub">
+                  <Zap size={13} /> Equipos que respalda (6 h)
+                </span>
+                <ul className="zone-loads">
+                  <li>
+                    <span>Cava Cuarto «Petit» (13 A)</span>
+                    <span className="voltage-badge">220 V AC</span>
+                  </li>
+                </ul>
               </div>
             </div>
 
-            <h3 className="section-heading">Cableado, protecciones IP65/NEMA 4X y conectores</h3>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Tramo del circuito</th>
-                    <th>Calibre / Norma</th>
-                    <th>Herrajes y protecciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {CABLING_TABLE.map((c) => (
-                    <tr key={c.run}>
-                      <td>{c.run}</td>
-                      <td>{c.cable}</td>
-                      <td>{c.hardware}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+            {/* NODO 2: CUARTO DE DATOS / TELECOM */}
+            <div className="room-card">
+              <div className="room-card__head">
+                <div>
+                  <span className="room-card__tag">Nodo 2 · Edificio Principal SO</span>
+                  <h3>Cuarto de Datos / Telecom</h3>
+                </div>
+                <span className="voltage-badge">{phase.ac24kActive ? "110 / 220 V" : "110 V AC"}</span>
+              </div>
 
-        {tab === "cargas" && (
-          <div className="drawer__section">
-            <p className="intro-copy">
-              Levantamiento completo del parque (FP = 0,85 · η = 0,85 · Ciclo cavas 4 h marcha / 20 min defrost → F_trab =
-              0,9231). Las filas resaltadas corresponden a la <strong>Fase 1 (Opción 1A)</strong>.
-            </p>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Área / Equipo</th>
-                    <th>Cant.</th>
-                    <th>Pot. Total</th>
-                    <th>kWh/día</th>
-                    <th>Simult.</th>
-                    <th>Fase</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MASTER_LOAD_TABLE.map((row) => (
-                    <tr
-                      key={`${row.area}-${row.equip}`}
-                      className={row.isTotal ? "row-total" : row.highlight ? "row-critical" : ""}
-                    >
-                      <td>
-                        <strong>{row.equip}</strong>
-                        <div className="tbl-sub">{row.area}</div>
-                      </td>
-                      <td className="num">{row.qty}</td>
-                      <td className="num">{row.totalW}</td>
-                      <td className="num">{row.kwhDay}</td>
-                      <td className="num">{row.simultW}</td>
-                      <td>
-                        <span className="pill-phase">{row.phase}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+              <div className="room-card__group">
+                <span className="zone-card__sub">
+                  <BatteryCharging size={13} /> Qué hay en el cuarto / gabinete
+                </span>
+                <ul className="equip-list">
+                  <li>{phase.panelsNode2} × Panel Solar Swing Energy 620 W (108 V DC)</li>
+                  <li>{phase.mpptNode2} × Controlador MPPT 100 A / 150 V</li>
+                  <li>{phase.batteriesNode2} × Batería Rack LiFePO₄ 48 V / 200 Ah</li>
+                  <li>1 × Inversor Híbrido SPI 12 kW (48 V DC → 110/220 V AC)</li>
+                </ul>
+              </div>
 
-        {tab === "marino" && (
-          <div className="drawer__section">
+              <div className="room-card__group">
+                <span className="zone-card__sub">
+                  <Zap size={13} /> Equipos que respalda (6 h)
+                </span>
+                <ul className="zone-loads">
+                  <li>
+                    <span>Servidores, Fibra e Internet</span>
+                    <span className="voltage-badge">110 V AC</span>
+                  </li>
+                  <li>
+                    <span>Cámaras CCTV y DVR</span>
+                    <span className="voltage-badge">110 V AC</span>
+                  </li>
+                  <li>
+                    <span>Iluminación LED de sala</span>
+                    <span className="voltage-badge">110 V AC</span>
+                  </li>
+                  <li className={!phase.ac24kActive ? "zone-loads__muted" : ""}>
+                    <span>Aire Acondicionado 24.000 BTU</span>
+                    <span className={`voltage-badge ${!phase.ac24kActive ? "voltage-badge--off" : ""}`}>
+                      {phase.ac24kActive ? "220 V AC" : "Sin respaldo (1B)"}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* CARACTERÍSTICAS DE EQUIPOS SWING ENERGY */}
             <h3 className="section-heading">
-              <Zap size={14} /> Normativa costera C5-M / CX y bienestar animal
+              <Cpu size={14} /> Características · Equipos Swing Energy
             </h3>
             <div className="marine-list">
-              {MARINE_AND_FAUNA_CRITERIA.map((item) => (
-                <div key={item.category} className="marine-card">
-                  <h4>{item.category}</h4>
-                  <p>{item.spec}</p>
+              {SWING_SPECS.map((eq) => (
+                <div key={eq.name} className="marine-card">
+                  <h4>{eq.name}</h4>
+                  <p>{eq.spec}</p>
                 </div>
               ))}
-            </div>
-
-            <h3 className="section-heading">
-              <Leaf size={14} /> Impacto ecológico, social y comercial (25 años)
-            </h3>
-            <div className="kpi-grid">
-              {ECOLOGICAL_IMPACT.map((e) => (
-                <div key={e.label} className="kpi-box">
-                  <span className="kpi-box__label">{e.label}</span>
-                  <strong className="kpi-box__val" style={{ fontSize: "13.5px" }}>
-                    {e.value}
-                  </strong>
-                </div>
-              ))}
-            </div>
-
-            <h3 className="section-heading">
-              <Wrench size={14} /> Plan de mantenimiento preventivo y limpieza
-            </h3>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Frecuencia</th>
-                    <th>Área</th>
-                    <th>Procedimiento técnico</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MAINTENANCE_PLAN.map((m) => (
-                    <tr key={m.freq}>
-                      <td>
-                        <span className="pill-phase">{m.freq}</span>
-                      </td>
-                      <td>{m.area}</td>
-                      <td>{m.task}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
           </div>
         )}
 
         {tab === "referencia" && (
           <div className="drawer__section">
-            <h3 className="section-heading">Levantamiento de campo — Nodo 1: Galpón de Cavas</h3>
+            <h3 className="section-heading">Ubicación en el parque</h3>
             <figure className="ref-figure">
-              <img src="/field/galpon-cavas-real.jpg" alt="Vista real Galpón de Cavas Waterland" />
-              <figcaption>Galpón de Cavas real (techo rojo Acerolit, pórticos azules, Cava «Pettite», «Sammy» y Cava 3)</figcaption>
-            </figure>
-            <div className="ref-grid">
-              <figure className="ref-figure">
-                <img src="/field/cava-petit-real.jpg" alt="Cava Pettite real" />
-                <figcaption>Cava «Pettite» (220 V / 13 A — Fase 1)</figcaption>
-              </figure>
-              <figure className="ref-figure">
-                <img src="/field/tablero-petit-real.jpg" alt="Tablero control Cava Petit" />
-                <figcaption>Tablero de control y termostato Cava «Pettite»</figcaption>
-              </figure>
-              <figure className="ref-figure">
-                <img src="/field/cava-sammy-real.jpg" alt="Cava Sammy y gavetas" />
-                <figcaption>Cava N.º 2 «Sammy» (25 A) + gavetas (Plan B)</figcaption>
-              </figure>
-              <figure className="ref-figure">
-                <img src="/field/condensador-corrosion.jpg" alt="Corrosión salina en condensador" />
-                <figcaption>Corrosión salina real → exige C5-M / CX + AISI 316</figcaption>
-              </figure>
-            </div>
-
-            <h3 className="section-heading">Levantamiento de campo — Nodo 2: Cuarto de Datos / Telecom</h3>
-            <div className="ref-grid">
-              <figure className="ref-figure">
-                <img src="/field/telecom-rack-real.jpg" alt="Rack Telecom Waterland" />
-                <figcaption>Cuarto de Datos (switches, cableado azul/amarillo)</figcaption>
-              </figure>
-              <figure className="ref-figure">
-                <img src="/field/telecom-cctv-fuentes.jpg" alt="Fuentes CCTV 860 W" />
-                <figcaption>Fuentes duales de cámaras CCTV (860 W)</figcaption>
-              </figure>
-              <figure className="ref-figure">
-                <img src="/field/telecom-ac-24k.jpg" alt="Aire acondicionado 24.000 BTU" />
-                <figcaption>Aire acondicionado 24.000 BTU (2.500 W · Opción 1A)</figcaption>
-              </figure>
-              <figure className="ref-figure">
-                <img src="/field/telecom-ups-real.jpg" alt="UPS Tripp-Lite existente" />
-                <figcaption>UPS Tripp-Lite sobre bloques + tablero existente</figcaption>
-              </figure>
-            </div>
-
-            <h3 className="section-heading">Mapa de ubicación exacta (Nodos y Gabinetes IP65)</h3>
-            <figure className="ref-figure">
-              <img src="/reference/mapa-ubicacion-exacta.jpg" alt="Ubicación exacta Cava Petit, Cuarto de Datos y Gabinetes IP65" />
+              <img
+                src="/reference/mapa-ubicacion-exacta.jpg"
+                alt="Ubicación Cava Petit, Cuarto de Datos y Gabinetes IP65"
+              />
               <figcaption>
-                Verde derecha: Cava «Petit» · Flecha roja derecha: Gabinete IP65 Nodo 1 · Verde izquierda: Cuarto de Datos · Flecha roja izquierda: Gabinete IP65 Nodo 2
+                Derecha: Cava «Petit» y Gabinete Nodo 1 · Izquierda: Cuarto de Datos y Gabinete Nodo 2
               </figcaption>
             </figure>
 
-            <h3 className="section-heading">Propuesta visual y ubicación satelital</h3>
-            <figure className="ref-figure">
-              <img src="/reference/propuesta-cavas.jpg" alt="Propuesta visual Sistema Solar en Cavas" />
-              <figcaption>Propuesta de diseño Nodo 1 — Galpón de Cavas + Cuarto Técnico Solar</figcaption>
-            </figure>
+            <h3 className="section-heading">Nodo 1 — Galpón de Cavas</h3>
             <div className="ref-grid">
               <figure className="ref-figure">
-                <img src="/reference/satelite-punto2.jpg" alt="Ubicación satelital Nodo 1" />
-                <figcaption>Nodo 1: Galpón de Cavas (16,69 m)</figcaption>
+                <img src="/field/cava-petit-real.jpg" alt="Cava Pettite" />
+                <figcaption>Cava «Petit» (220 V / 13 A)</figcaption>
               </figure>
               <figure className="ref-figure">
-                <img src="/reference/satelite-punto1.jpg" alt="Ubicación satelital Nodo 2" />
-                <figcaption>Nodo 2: Cuarto de Datos / Telecom (23,54 m)</figcaption>
+                <img src="/field/tablero-petit-real.jpg" alt="Tablero Cava Petit" />
+                <figcaption>Tablero de control Cava «Petit»</figcaption>
+              </figure>
+            </div>
+
+            <h3 className="section-heading">Nodo 2 — Cuarto de Datos / Telecom</h3>
+            <div className="ref-grid">
+              <figure className="ref-figure">
+                <img src="/field/telecom-rack-real.jpg" alt="Rack Telecom" />
+                <figcaption>Rack de servidores y red (110 V)</figcaption>
+              </figure>
+              <figure className="ref-figure">
+                <img src="/field/telecom-cctv-fuentes.jpg" alt="Fuentes CCTV" />
+                <figcaption>Fuentes CCTV (110 V)</figcaption>
+              </figure>
+              <figure className="ref-figure">
+                <img src="/field/telecom-ac-24k.jpg" alt="Aire acondicionado 24.000 BTU" />
+                <figcaption>A/A 24.000 BTU (220 V)</figcaption>
+              </figure>
+              <figure className="ref-figure">
+                <img src="/field/telecom-ups-real.jpg" alt="UPS Tripp-Lite" />
+                <figcaption>UPS y tablero de sala</figcaption>
               </figure>
             </div>
           </div>

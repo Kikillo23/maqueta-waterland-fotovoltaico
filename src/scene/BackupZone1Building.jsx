@@ -8,6 +8,9 @@ import {
   createSignTexture,
   createSolarPanelTexture,
   createStuccoWallTexture,
+  createSwingBatteryRackTexture,
+  createSwingInverterTexture,
+  createSwingMpptTexture,
 } from "./proceduralTextures";
 
 function EnergyPulseOrb({ points, color, speed = 0.35, offset = 0 }) {
@@ -71,6 +74,9 @@ export default function BackupZone1Building({
   const roofTex = useMemo(() => createCorrugatedRoofTexture("#d96a38", "#a2431f"), []);
   const panelTex = useMemo(() => createSolarPanelTexture(), []);
   const stuccoTex = useMemo(() => createStuccoWallTexture("#f0e7d8"), []);
+  const inverterTex = useMemo(() => createSwingInverterTexture("12 kW"), []);
+  const mpptTex = useMemo(() => createSwingMpptTexture(), []);
+  const batteryTex = useMemo(() => createSwingBatteryRackTexture(), []);
   const signTex = useMemo(
     () => createSignTexture("NODO 2 · DATOS", "TELECOM & CCTV 48V", "#e8eef5", "#0d2238", "#f4b83a"),
     []
@@ -522,15 +528,19 @@ export default function BackupZone1Building({
               radius={0.045}
             />
 
-            {/* 1. Inversor Híbrido SPI Series 12 kW */}
+            {/* 1. Inversor Híbrido Swing Energy SPI Series 12 kW (Cat. p. 29-30) */}
             <group position={[-0.68, 1.88, -0.82]}>
               <mesh castShadow>
-                <boxGeometry args={[0.28, 0.78, 0.56]} />
-                <meshStandardMaterial color="#f5f7fa" roughness={0.32} />
+                <boxGeometry args={[0.28, 0.8, 0.56]} />
+                <meshStandardMaterial color="#f1f4f7" roughness={0.3} metalness={0.16} />
               </mesh>
-              <mesh position={[0.145, 0.05, 0]}>
-                <planeGeometry args={[0.24, 0.14]} />
-                <meshBasicMaterial color={gridOutage ? "#22c55e" : "#38bdf8"} />
+              <mesh position={[0, -0.33, 0]}>
+                <boxGeometry args={[0.286, 0.145, 0.566]} />
+                <meshStandardMaterial color="#1c75bc" roughness={0.34} />
+              </mesh>
+              <mesh position={[0.145, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <planeGeometry args={[0.55, 0.79]} />
+                <meshStandardMaterial map={inverterTex} roughness={0.28} />
               </mesh>
             </group>
 
@@ -552,18 +562,22 @@ export default function BackupZone1Building({
               </mesh>
             </group>
 
-            {/* 3. Exact 2 × Controladores MPPT 100 A / 150 V */}
+            {/* 3. Controladores Swing Energy MPPT 100 A / 150 V (Cat. p. 37) */}
             {Array.from({ length: Math.min(mpptCount, 2) }).map((_, mi) => (
               <group key={`mppt2-${mi}`} position={[-0.7, 1.78, -0.22 + mi * 0.44]}>
                 <mesh castShadow>
-                  <boxGeometry args={[0.2, 0.46, 0.34]} />
-                  <meshStandardMaterial color="#0c4a6e" roughness={0.35} metalness={0.48} />
+                  <boxGeometry args={[0.2, 0.48, 0.34]} />
+                  <meshStandardMaterial color="#dde2e7" roughness={0.34} metalness={0.28} />
                 </mesh>
-                <mesh position={[0.105, 0.05, 0]}>
-                  <planeGeometry args={[0.16, 0.08]} />
-                  <meshBasicMaterial color="#f4b83a" />
+                <mesh position={[0, -0.205, 0]}>
+                  <boxGeometry args={[0.206, 0.075, 0.346]} />
+                  <meshStandardMaterial color="#1265a8" roughness={0.35} />
                 </mesh>
-                <mesh position={[0.04, -0.29, 0]}>
+                <mesh position={[0.104, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                  <planeGeometry args={[0.33, 0.47]} />
+                  <meshStandardMaterial map={mpptTex} roughness={0.28} />
+                </mesh>
+                <mesh position={[0.04, -0.3, 0]}>
                   <boxGeometry args={[0.1, 0.1, 0.1]} />
                   <meshStandardMaterial color="#e2e8f0" />
                 </mesh>
@@ -612,25 +626,31 @@ export default function BackupZone1Building({
               </mesh>
             </group>
 
-            {/* 6. Rack Baterías LiFePO4 48 V / 200 Ah (3 un. en 1A; 2 un. en 1B) */}
+            {/* 6. Rack Baterías Swing Energy LiFePO4 48 V / 200 Ah (Cat. p. 25) */}
             <group position={[-0.25, 0.34, 0.05]}>
               <mesh position={[0, 0.45, 0]} castShadow>
                 <boxGeometry args={[0.82, 0.9, 1.75]} />
-                <meshStandardMaterial color="#1f2937" roughness={0.55} metalness={0.58} />
+                <meshStandardMaterial color="#1e293b" roughness={0.55} metalness={0.58} />
               </mesh>
               {Array.from({ length: Math.min(batteryCount, 4) }).map((_, bi) => (
                 <group key={`bat-n2-${bi}`} position={[0.04, 0.16 + bi * 0.24, 0]}>
                   <mesh>
-                    <boxGeometry args={[0.76, 0.18, 1.6]} />
-                    <meshStandardMaterial color="#374151" metalness={0.45} roughness={0.4} />
+                    <boxGeometry args={[0.76, 0.19, 1.6]} />
+                    <meshStandardMaterial color="#e5e9ee" metalness={0.32} roughness={0.36} />
                   </mesh>
-                  <mesh position={[0.39, 0, -0.32]}>
-                    <boxGeometry args={[0.02, 0.045, 0.34]} />
+                  <mesh position={[0.385, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                    <planeGeometry args={[1.58, 0.185]} />
+                    <meshStandardMaterial map={batteryTex} roughness={0.28} />
+                  </mesh>
+                  {[-0.74, 0.74].map((hz, hi) => (
+                    <mesh key={hi} position={[0.41, 0, hz]}>
+                      <boxGeometry args={[0.05, 0.1, 0.025]} />
+                      <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+                    </mesh>
+                  ))}
+                  <mesh position={[0.395, 0.04, 0.34]}>
+                    <sphereGeometry args={[0.015, 8, 8]} />
                     <meshBasicMaterial color={gridOutage ? "#f59e0b" : "#22c55e"} />
-                  </mesh>
-                  <mesh position={[0.39, 0, 0.34]}>
-                    <boxGeometry args={[0.02, 0.045, 0.28]} />
-                    <meshBasicMaterial color="#38bdf8" />
                   </mesh>
                 </group>
               ))}
@@ -765,14 +785,8 @@ export default function BackupZone1Building({
             >
               <span className="map-pin__dot" style={{ background: "#22c55e", boxShadow: "0 0 8px #22c55e" }} />
               <span className="map-pin__text">
-                <strong>
-                  Nodo 2 · Cuarto de Datos {hasSystem ? `(${nodeKwp} kWp)` : "(Sin PV)"}
-                </strong>
-                <small>
-                  {hasSystem
-                    ? `${panelCount}×620 Wp · ${phase.ac24kActive ? "CON A/A 24k BTU" : "SIN A/A"}`
-                    : "Activa Opción 1A o 1B"}
-                </small>
+                <strong>Cuarto de Datos · Telecom</strong>
+                <small>{phase.ac24kActive ? "110 V / 220 V (con A/A)" : "110 V (sin A/A)"}</small>
               </span>
             </button>
           </Html>
@@ -788,8 +802,8 @@ export default function BackupZone1Building({
               >
                 <span className="map-pin__dot" style={{ background: "#ef4444", boxShadow: "0 0 8px #ef4444" }} />
                 <span className="map-pin__text">
-                  <strong>Gabinete IP65 · Nodo 2</strong>
-                  <small>{batteryCount} bat. 48V · 2×MPPT · SPI 12kW</small>
+                  <strong>Gabinete Nodo 2</strong>
+                  <small>48 V DC · {batteryCount} bat. · SPI 12 kW</small>
                 </span>
               </button>
             </Html>

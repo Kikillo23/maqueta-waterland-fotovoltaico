@@ -19,10 +19,11 @@ export function createSolarPanelTexture() {
   ctx.fillStyle = grad;
   ctx.fillRect(14, 14, 484, 996);
 
+  // 6 × 22 half-cut N-Type monocrystalline cells (exact Swing Energy 620 W catalog p.32)
   const cols = 6;
-  const rows = 12;
-  const padX = 18;
-  const padY = 18;
+  const rows = 22;
+  const padX = 16;
+  const padY = 16;
   const cellW = (512 - padX * 2) / cols;
   const cellH = (1024 - padY * 2) / rows;
 
@@ -30,22 +31,14 @@ export function createSolarPanelTexture() {
     for (let c = 0; c < cols; c++) {
       const x = padX + c * cellW;
       const y = padY + r * cellH;
-      ctx.fillStyle = (r + c) % 2 === 0 ? "#0c2852" : "#0a2245";
-      ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
-
-      // Diamond wafer corners
-      ctx.fillStyle = "#cad7e6";
-      ctx.fillRect(x, y, 4, 4);
-      ctx.fillRect(x + cellW - 4, y, 4, 4);
-      ctx.fillRect(x, y + cellH - 4, 4, 4);
-      ctx.fillRect(x + cellW - 4, y + cellH - 4, 4, 4);
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#091526" : "#0b1a30";
+      ctx.fillRect(x + 1.5, y + 1.5, cellW - 3, cellH - 3);
 
       // Fine silver busbars
-      ctx.fillStyle = "rgba(215, 232, 248, 0.34)";
-      ctx.fillRect(x + cellW * 0.2, y + 2, 1.3, cellH - 4);
-      ctx.fillRect(x + cellW * 0.4, y + 2, 1.3, cellH - 4);
-      ctx.fillRect(x + cellW * 0.6, y + 2, 1.3, cellH - 4);
-      ctx.fillRect(x + cellW * 0.8, y + 2, 1.3, cellH - 4);
+      ctx.fillStyle = "rgba(215, 232, 248, 0.28)";
+      ctx.fillRect(x + cellW * 0.25, y + 2, 1.1, cellH - 4);
+      ctx.fillRect(x + cellW * 0.5, y + 2, 1.1, cellH - 4);
+      ctx.fillRect(x + cellW * 0.75, y + 2, 1.1, cellH - 4);
     }
   }
 
@@ -317,6 +310,219 @@ export function createSignTexture(line1, line2 = "", bg = "#f7e7b4", fg = "#1226
     ctx.font = "600 28px system-ui, sans-serif";
     ctx.fillText(line2, 126, 118);
   }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function drawSwingLogo(ctx, x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Iconic green Swing Energy lightning bolt
+  ctx.strokeStyle = "#16a34a";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(16, 0);
+  ctx.lineTo(0, 22);
+  ctx.lineTo(14, 22);
+  ctx.lineTo(6, 44);
+  ctx.lineTo(28, 18);
+  ctx.lineTo(14, 18);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.fillStyle = "#111827";
+  ctx.font = "italic bold 16px system-ui, sans-serif";
+  ctx.fillText("SWING", 34, 18);
+  ctx.fillStyle = "#16a34a";
+  ctx.fillText("ENERGY", 34, 34);
+  ctx.restore();
+}
+
+/**
+ * Exact Swing Energy SPI Series Low-Frequency Solar Inverter faceplate (Catalog p. 29-30)
+ */
+export function createSwingInverterTexture(powerLabel = "12 kW") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 384;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+
+  // White matte industrial housing
+  ctx.fillStyle = "#f1f4f7";
+  ctx.fillRect(0, 0, 384, 512);
+
+  // Signature Royal Blue bottom stripe
+  ctx.fillStyle = "#1c75bc";
+  ctx.fillRect(0, 418, 384, 94);
+
+  // Green Swing Energy logo top-left
+  drawSwingLogo(ctx, 22, 26, 1.05);
+
+  // SPI SERIES branding above blue stripe
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "bold 22px system-ui, sans-serif";
+  ctx.fillText("SPI SERIES", 24, 384);
+  ctx.font = "600 11px system-ui, sans-serif";
+  ctx.fillStyle = "#475569";
+  ctx.fillText(`LOW FREQUENCY SOLAR INVERTER · ${powerLabel}`, 24, 404);
+
+  // Tall dark charcoal rounded control panel bezel on right
+  ctx.fillStyle = "#18202b";
+  ctx.beginPath();
+  ctx.roundRect(184, 72, 168, 292, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Status LED column
+  [98, 122, 146].forEach((ly, i) => {
+    ctx.fillStyle = i === 0 ? "#22c55e" : i === 1 ? "#38bdf8" : "#facc15";
+    ctx.beginPath();
+    ctx.arc(268, ly, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Backlit LCD display screen
+  ctx.fillStyle = "#0b2948";
+  ctx.fillRect(212, 174, 112, 66);
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(212, 174, 112, 66);
+  ctx.fillStyle = "#7dd3fc";
+  ctx.font = "bold 16px monospace";
+  ctx.fillText("220V AC", 226, 204);
+  ctx.fillStyle = "#4ade80";
+  ctx.font = "bold 13px monospace";
+  ctx.fillText("48V ON", 232, 226);
+
+  // Circular navigation wheel
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(268, 304, 42, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(268, 304, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Exact Swing Energy MPPT 100A / 150V Solar Charge Controller faceplate (Catalog p. 37)
+ */
+export function createSwingMpptTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 384;
+  const ctx = canvas.getContext("2d");
+
+  // Matte light-grey vertical body
+  ctx.fillStyle = "#dde2e7";
+  ctx.fillRect(0, 0, 256, 384);
+
+  // Signature blue bottom band
+  ctx.fillStyle = "#1265a8";
+  ctx.fillRect(0, 326, 256, 58);
+
+  // Top center Swing Energy logo
+  drawSwingLogo(ctx, 74, 22, 0.78);
+
+  // Bright blue rounded display bezel
+  ctx.fillStyle = "#1169ad";
+  ctx.beginPath();
+  ctx.roundRect(42, 82, 172, 134, 16);
+  ctx.fill();
+
+  // LCD window
+  ctx.fillStyle = "#0f1f33";
+  ctx.fillRect(62, 102, 132, 62);
+  ctx.fillStyle = "#f4b83a";
+  ctx.font = "bold 17px monospace";
+  ctx.fillText("108V  100A", 72, 138);
+
+  // 3 control buttons below screen
+  [84, 128, 172].forEach((bx) => {
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.arc(bx, 192, 11, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // MPPT typography above blue band
+  ctx.fillStyle = "#0284c7";
+  ctx.font = "italic bold 26px system-ui, sans-serif";
+  ctx.fillText("MPPT 100A", 30, 294);
+  ctx.font = "600 10px system-ui, sans-serif";
+  ctx.fillStyle = "#334155";
+  ctx.fillText("SOLAR CHARGE CONTROLLER · 150V", 30, 312);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Exact Swing Energy Rack LiFePO4 48V 200Ah Battery faceplate (Catalog p. 25)
+ */
+export function createSwingBatteryRackTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+
+  // White/light-grey rack steel faceplate
+  ctx.fillStyle = "#e5e9ee";
+  ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 508, 156);
+
+  // Dual RED Positive (+ +) terminals top-left
+  ctx.fillStyle = "#dc2626";
+  ctx.fillRect(52, 20, 96, 38);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 16px system-ui, sans-serif";
+  ctx.fillText("+   +", 82, 46);
+
+  // Blue/white front DC breaker bottom-left
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(72, 78, 56, 54);
+  ctx.fillStyle = "#2563eb";
+  ctx.fillRect(82, 96, 36, 18);
+
+  // Center dark LCD screen + Swing Energy logo
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(204, 22, 86, 46);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 15px monospace";
+  ctx.fillText("48V 200Ah", 208, 50);
+
+  drawSwingLogo(ctx, 198, 82, 0.88);
+
+  // Dual BLACK Negative (- -) terminals top-right
+  ctx.fillStyle = "#1f2937";
+  ctx.fillRect(352, 22, 96, 38);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 16px system-ui, sans-serif";
+  ctx.fillText("-   -", 384, 48);
+
+  // BMS comms ports bottom-right
+  ctx.fillStyle = "#16a34a";
+  ctx.fillRect(348, 108, 16, 14);
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(374, 106, 22, 18);
+  ctx.fillRect(404, 106, 22, 18);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

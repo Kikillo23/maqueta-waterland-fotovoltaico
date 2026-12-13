@@ -9,9 +9,7 @@ import {
   Play,
   Square,
   FileText,
-  Layers,
   Tag,
-  MapPin,
   BatteryCharging,
   Compass,
   GitBranch,
@@ -24,9 +22,23 @@ import WaterlandScene from "./scene/WaterlandScene";
 import { ELECTRICAL_PROCESS_STEPS } from "./scene/ElectricalProcessRig";
 import EngineeringDrawer from "./components/EngineeringDrawer";
 import ZoneDetailCard from "./components/ZoneDetailCard";
-import { CAMERA_VIEWS, PHASES, SIMULATION_SCENARIOS, SITE_INFO } from "./data/waterlandData";
+import { CAMERA_VIEWS, PHASES, SITE_INFO } from "./data/waterlandData";
 
 gsap.registerPlugin(useGSAP);
+
+const PHASE_OPTIONS = [
+  { id: "1A", label: "Con A/A (1A)" },
+  { id: "1B", label: "Sin A/A (1B)" },
+];
+
+const NAV_CAMERAS = [
+  { id: "overview", label: "Vista General" },
+  { id: "node1", label: "Cava «Petit»" },
+  { id: "techRoom", label: "Gabinete 1" },
+  { id: "node2", label: "Cuarto Datos" },
+  { id: "techRoom2", label: "Gabinete 2" },
+  { id: "satellite", label: "Planta" },
+];
 
 function formatHour(h) {
   const normalized = ((h % 24) + 24) % 24;
@@ -40,12 +52,10 @@ export default function App() {
   const [phaseId, setPhaseId] = useState("1A");
   const [activeView, setActiveView] = useState("overview");
   const [selectedZone, setSelectedZone] = useState(null);
-  const [scenarioId, setScenarioId] = useState("solarPeak");
-  const [activeProcessStep, setActiveProcessStep] = useState(0); // 0 = off, 1..8 = electrical process stages
+  const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [processAutoPlay, setProcessAutoPlay] = useState(false);
   const [sunHour, setSunHour] = useState(12.5);
   const [gridOutage, setGridOutage] = useState(false);
-  const [satelliteBlend, setSatelliteBlend] = useState(0.18);
   const [showLabels, setShowLabels] = useState(true);
   const [showFlows, setShowFlows] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -59,8 +69,8 @@ export default function App() {
       gsap.from(".hud-animate", {
         y: 12,
         opacity: 0,
-        duration: 0.6,
-        stagger: 0.07,
+        duration: 0.55,
+        stagger: 0.06,
         ease: "power3.out",
         clearProps: "transform",
       });
@@ -68,79 +78,38 @@ export default function App() {
     { scope: hudRef }
   );
 
-  // Auto-advance through the 8 physical solar generation stages when Play is active
+  // Auto-advance through the 8 electrical stages when Play is active
   useEffect(() => {
     if (!processAutoPlay) return;
     if (activeProcessStep === 0) setActiveProcessStep(1);
     const id = window.setInterval(() => {
       setActiveProcessStep((prev) => (prev >= 8 ? 1 : prev + 1));
-    }, 3600);
+    }, 3400);
     return () => window.clearInterval(id);
   }, [processAutoPlay, activeProcessStep]);
 
-  // Live 24-hour Margarita solar & LiFePO4 48V/200Ah SoC simulation
+  // Subtle battery discharge visual during grid outage
   useEffect(() => {
-    if (scenarioId === "cycle24h") {
-      const id = window.setInterval(() => {
-        setSunHour((prev) => {
-          const next = (prev + 0.12) % 24;
-          const isDay = next >= 6.5 && next <= 17.8;
-          setSocPercent((s) => (isDay ? Math.min(100, s + 0.68) : Math.max(18, s - 0.52)));
-          return next;
-        });
-      }, 90);
-      return () => window.clearInterval(id);
+    if (!gridOutage) {
+      setSocPercent(96);
+      return;
     }
-
-    if (scenarioId === "nightOutage") {
-      setSocPercent(98);
-      const id = window.setInterval(() => {
-        setSocPercent((s) => (s <= 17 ? 98 : +(s - 0.58).toFixed(1)));
-      }, 120);
-      return () => window.clearInterval(id);
-    }
-
-    if (scenarioId === "dayOutage") setSocPercent(90);
-    else if (scenarioId === "softstart") setSocPercent(94);
-    else setSocPercent(98);
-  }, [scenarioId]);
+    const id = window.setInterval(() => {
+      setSocPercent((s) => (s <= 20 ? 96 : +(s - 0.4).toFixed(1)));
+    }, 180);
+    return () => window.clearInterval(id);
+  }, [gridOutage]);
 
   const telemetry = useMemo(() => {
     const isNight = sunHour < 6.2 || sunHour > 18.2;
     const dayProgress = Math.max(0, Math.min(1, (sunHour - 6) / 12));
     const irradianceCurve = isNight ? 0 : Math.pow(Math.sin(dayProgress * Math.PI), 1.2);
-    const livePvKw = +(phase.pvPowerKwp * irradianceCurve * SITE_INFO.pr).toFixed(2);
-    const totalPanels = Math.max(1, phase.panelsNode1 + phase.panelsNode2);
-    const pvN1Kw = +(livePvKw * (phase.panelsNode1 / totalPanels)).toFixed(2);
-    const pvN2Kw = +(livePvKw - pvN1Kw).toFixed(2);
-
-    let autonomyLabel = `${phase.autonomyHours.toFixed(0)} h (${phase.usefulKwh.toLocaleString("es-VE")} kWh)`;
-    if (gridOutage) {
-      if (livePvKw >= phase.activeLoadKw) autonomyLabel = "Continua (PV cubre carga)";
-      else if (livePvKw > 0.25) {
-        const netDraw = Math.max(0.4, phase.activeLoadKw - livePvKw);
-        autonomyLabel = `${Math.min(18, phase.usefulKwh / netDraw).toFixed(1)} h (mixto)`;
-      } else autonomyLabel = "6,0 h (100% LiFePO₄)";
-    }
-
-    return { isNight, livePvKw, pvN1Kw, pvN2Kw, autonomyLabel };
-  }, [sunHour, phase, gridOutage]);
-
-  const handleApplyScenario = useCallback((sc) => {
-    setTourActive(false);
-    setProcessAutoPlay(false);
-    setActiveProcessStep(0);
-    setScenarioId(sc.id);
-    setSunHour(sc.hour);
-    setGridOutage(sc.gridOutage);
-    setShowFlows(true);
-    if (sc.view) {
-      setActiveView(sc.view);
-      setSelectedZone(sc.view === "node1" ? "node1" : sc.view === "node2" ? "node2" : null);
-    }
-  }, []);
+    const livePvKw = +(phase.pvPowerKwp * irradianceCurve * SITE_INFO.pr).toFixed(1);
+    return { isNight, livePvKw };
+  }, [sunHour, phase]);
 
   const handleSelectView = useCallback((viewId) => {
+    if (!CAMERA_VIEWS[viewId]) return;
     setTourActive(false);
     setProcessAutoPlay(false);
     setActiveProcessStep(0);
@@ -186,10 +155,10 @@ export default function App() {
           onSelectZone={handleSelectZoneFrom3D}
           sunHour={sunHour}
           gridOutage={gridOutage}
-          satelliteBlend={satelliteBlend}
+          satelliteBlend={0.18}
           showLabels={showLabels}
           showFlows={showFlows}
-          scenarioId={scenarioId}
+          scenarioId={gridOutage ? "dayOutage" : "solarPeak"}
           livePvKw={telemetry.livePvKw}
           socPercent={socPercent}
           tourActive={tourActive}
@@ -197,7 +166,7 @@ export default function App() {
         />
       </div>
 
-      {/* Slim Minimal Top Header — Leaves 85%+ of Screen Pure 3D */}
+      {/* Slim Clean Top Header */}
       <header className="slim-header hud-animate">
         <div className="brand-pill">
           <div className="brand__mark" aria-hidden="true">
@@ -205,26 +174,23 @@ export default function App() {
           </div>
           <div>
             <h1 className="brand__title">Waterland Mundo Marino · Respaldo Solar 6 h</h1>
-            <p className="brand__meta">
-              <MapPin size={11} /> {SITE_INFO.coordsLabel} · Pampatar · 5,2 HSP · C5-M / CX · Swing Energy
-            </p>
+            <p className="brand__meta">Equipos Swing Energy · 2 Gabinetes Independientes (48 V DC)</p>
           </div>
         </div>
 
         <div className="top-telemetry">
           <div className="mini-stat">
             <span className={`status-dot ${gridOutage ? "status-dot--backup" : "status-dot--normal"}`} />
-            <span>{gridOutage ? "Off-Grid 48 V" : "Híbrido"}</span>
+            <span>{gridOutage ? "Respaldo 48 V" : "Híbrido"}</span>
           </div>
           <div className="mini-stat">
             <Sun size={13} className="txt-gold" />
             <strong>{telemetry.livePvKw.toFixed(1)} kW</strong>
-            <small>/ {phase.pvPowerKwp.toFixed(2)} kWp</small>
           </div>
           <div className="mini-stat">
             <BatteryCharging size={13} className="txt-emerald" />
             <strong>{Math.round(socPercent)}%</strong>
-            <small>{telemetry.autonomyLabel}</small>
+            <small>6 h</small>
           </div>
           <button
             type="button"
@@ -232,12 +198,12 @@ export default function App() {
             onClick={() => setDrawerOpen((v) => !v)}
           >
             <FileText size={14} />
-            <span>Informe técnico</span>
+            <span>Cuartos y voltajes</span>
           </button>
         </div>
       </header>
 
-      {/* Right Floating Node Inspector (only when clicking a node and drawer is closed) */}
+      {/* Clean Right Node Card (shown when clicking a room/node) */}
       {!drawerOpen && activeProcessStep === 0 && (
         <ZoneDetailCard
           zoneId={selectedZone}
@@ -246,40 +212,15 @@ export default function App() {
           onClose={() => setSelectedZone(null)}
           onInspectTechRoom={(nid) => {
             if (nid === "node2") handleSelectView("techRoom2");
-            else handleOpenProcessStep(2);
+            else handleSelectView("techRoom");
           }}
         />
       )}
 
-      {/* Soft Starter Waveform Popover (only when Soft Starter scenario is active) */}
-      {scenarioId === "softstart" && activeProcessStep === 0 && !drawerOpen && (
-        <div className="floating-softstart">
-          <div className="softstart-card__head">
-            <strong>Soft Starter Cava «Petit» (220 V / 13 A)</strong>
-            <span>-40% pico LRA</span>
-          </div>
-          <svg viewBox="0 0 220 46" className="softstart-svg" aria-label="Curva Soft Starter">
-            <path
-              d="M 4 40 L 26 40 L 34 6 L 54 14 L 74 32 L 216 32"
-              fill="none"
-              stroke="#ef4444"
-              strokeWidth="1.8"
-              strokeDasharray="4 3"
-            />
-            <path d="M 4 40 L 24 40 Q 48 22 84 28 L 216 32" fill="none" stroke="#22c55e" strokeWidth="2.4" />
-          </svg>
-          <div className="softstart-legend">
-            <span className="txt-danger">-- Directo (pico LRA)</span>
-            <span className="txt-emerald">— Soft Starter (-40%)</span>
-          </div>
-        </div>
-      )}
-
       {/* ================================================================= */}
-      {/* DUAL BOTTOM NAVBARS (ALL CONTROLS NEATLY ORGANIZED AT BOTTOM!)    */}
+      {/* CLEAN BOTTOM CONTROLS (LIGHTWEIGHT DUAL NAVBAR)                   */}
       {/* ================================================================= */}
       <div className="bottom-stack hud-animate">
-        {/* Step-by-Step Electrical Process Inspector Strip (appears above bottom navbars when active) */}
         {currentStepObj && (
           <div className="process-strip" style={{ borderColor: currentStepObj.color }}>
             <div className="process-strip__head">
@@ -336,7 +277,7 @@ export default function App() {
                     setProcessAutoPlay(false);
                     setActiveProcessStep(0);
                   }}
-                  aria-label="Cerrar proceso eléctrico"
+                  aria-label="Cerrar flujo"
                 >
                   <X size={14} />
                 </button>
@@ -344,7 +285,7 @@ export default function App() {
             </div>
             <div className="process-strip__body">
               <strong style={{ color: currentStepObj.color }}>
-                Etapa {currentStepObj.step}/8 — {currentStepObj.title}
+                {currentStepObj.step}/8 — {currentStepObj.title}
               </strong>
               <span className="process-strip__cable">{currentStepObj.cable}</span>
               <p>{currentStepObj.detail}</p>
@@ -352,62 +293,10 @@ export default function App() {
           </div>
         )}
 
-        {/* BOTTOM NAVBAR 1: Fases + Simulaciones + Proceso Eléctrico 1→8 */}
-        <div className="bottom-navbar bottom-navbar--primary" role="toolbar" aria-label="Fases y simulaciones">
+        {/* ROW 1: Cameras + Recorrido */}
+        <div className="bottom-navbar bottom-navbar--compact" role="toolbar" aria-label="Vistas y controles">
           <div className="nav-group">
-            <span className="nav-label">Fase</span>
-            {Object.values(PHASES).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`nav-pill ${phaseId === p.id ? "nav-pill--gold" : ""}`}
-                onClick={() => setPhaseId(p.id)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          <span className="nav-divider" />
-
-          <div className="nav-group">
-            <span className="nav-label">Simulación</span>
-            {SIMULATION_SCENARIOS.map((sc) => (
-              <button
-                key={sc.id}
-                type="button"
-                className={`nav-pill ${scenarioId === sc.id && activeProcessStep === 0 ? "nav-pill--cyan" : ""}`}
-                onClick={() => handleApplyScenario(sc)}
-                title={sc.desc}
-              >
-                {sc.label}
-              </button>
-            ))}
-          </div>
-
-          <span className="nav-divider" />
-
-          <button
-            type="button"
-            className={`nav-process-btn ${activeProcessStep > 0 ? "nav-process-btn--active" : ""}`}
-            onClick={() => {
-              if (activeProcessStep > 0) {
-                setProcessAutoPlay(false);
-                setActiveProcessStep(0);
-              } else {
-                handleOpenProcessStep(1);
-              }
-            }}
-          >
-            <Cpu size={14} />
-            <span>{activeProcessStep > 0 ? `Flujo ${activeProcessStep}/8` : "Flujo Eléctrico 1→8"}</span>
-          </button>
-        </div>
-
-        {/* BOTTOM NAVBAR 2: Cámaras + Hora Solar + Satélite + Toggles */}
-        <div className="bottom-navbar bottom-navbar--secondary" role="toolbar" aria-label="Cámaras y ambiente">
-          <div className="nav-group">
-            {Object.values(CAMERA_VIEWS).map((v) => (
+            {NAV_CAMERAS.map((v) => (
               <button
                 key={v.id}
                 type="button"
@@ -433,35 +322,17 @@ export default function App() {
 
           <span className="nav-divider" />
 
-          <div className="nav-group nav-sliders">
-            <label className="inline-slider" title="Hora solar en Isla de Margarita">
-              {telemetry.isNight ? <Moon size={13} /> : <Sun size={13} className="txt-gold" />}
-              <input
-                type="range"
-                min="0"
-                max="23.75"
-                step="0.25"
-                value={sunHour}
-                onChange={(e) => {
-                  if (scenarioId === "cycle24h") setScenarioId("solarPeak");
-                  setSunHour(parseFloat(e.target.value));
-                }}
-              />
-              <strong>{formatHour(sunHour)}</strong>
-            </label>
-
-            <label className="inline-slider" title="Opacidad del mapa satelital base">
-              <Layers size={13} className="txt-cyan" />
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={satelliteBlend}
-                onChange={(e) => setSatelliteBlend(parseFloat(e.target.value))}
-              />
-              <strong>{Math.round(satelliteBlend * 100)}%</strong>
-            </label>
+          <div className="nav-group">
+            {PHASE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`nav-pill ${phaseId === opt.id ? "nav-pill--gold" : ""}`}
+                onClick={() => setPhaseId(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
 
             <button
               type="button"
@@ -469,8 +340,37 @@ export default function App() {
               onClick={() => setGridOutage((v) => !v)}
             >
               {gridOutage ? <ZapOff size={13} /> : <Zap size={13} />}
-              <span>{gridOutage ? "Off-Grid" : "Corte"}</span>
+              <span>{gridOutage ? "Respaldo activo" : "Simular corte"}</span>
             </button>
+
+            <button
+              type="button"
+              className={`nav-process-btn ${activeProcessStep > 0 ? "nav-process-btn--active" : ""}`}
+              onClick={() => {
+                if (activeProcessStep > 0) {
+                  setProcessAutoPlay(false);
+                  setActiveProcessStep(0);
+                } else {
+                  handleOpenProcessStep(1);
+                }
+              }}
+            >
+              <Cpu size={13} />
+              <span>{activeProcessStep > 0 ? `Flujo ${activeProcessStep}/8` : "Flujo 1→8"}</span>
+            </button>
+
+            <label className="inline-slider" title="Hora solar">
+              {telemetry.isNight ? <Moon size={13} /> : <Sun size={13} className="txt-gold" />}
+              <input
+                type="range"
+                min="0"
+                max="23.75"
+                step="0.25"
+                value={sunHour}
+                onChange={(e) => setSunHour(parseFloat(e.target.value))}
+              />
+              <strong>{formatHour(sunHour)}</strong>
+            </label>
 
             <button
               type="button"
@@ -493,13 +393,8 @@ export default function App() {
         </div>
       </div>
 
-      {/* Collapsible Full Technical Dossier Drawer */}
-      <EngineeringDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        activePhaseId={phaseId}
-        onSelectPhase={(id) => setPhaseId(id)}
-      />
+      {/* Lightweight Room & Voltage Summary Drawer */}
+      <EngineeringDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} activePhaseId={phaseId} />
     </div>
   );
 }

@@ -2,15 +2,20 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
+import {
+  createSwingBatteryRackTexture,
+  createSwingInverterTexture,
+  createSwingMpptTexture,
+} from "./proceduralTextures";
 
 export const ELECTRICAL_PROCESS_STEPS = [
   {
     step: 1,
     id: "pv",
-    short: "1. Paneles 2S",
-    title: "Generación Solar FV · Strings 2S (108,15 V DC)",
-    cable: "Cable solar 1 × 6 mm² (#10 AWG XLPE) + Conectores MC4 IP68 + Conduit EMT/IMC 3/4\"",
-    detail: "Cada par en serie (2S) genera 108,15 V DC (≤ 150 V tope MPPT). 3 strings paralelos en Nodo 1 (3,72 kWp) y 5 en Nodo 2 (6,20 kWp).",
+    short: "1. Paneles 620 W",
+    title: "Paneles Swing Energy 620 W N-Type (2S · 108 V DC)",
+    cable: "6 paneles en Nodo 1 · 10 paneles en Nodo 2 (arreglos 2S ≤ 150 V)",
+    detail: "Generación solar en corriente continua (108 V DC) con bajada directa hacia el gabinete IP65.",
     color: "#f4b83a",
     camera: { position: [34.5, 6.0, 8.8], target: [42.6, 3.9, 8.8] },
   },
@@ -18,39 +23,39 @@ export const ELECTRICAL_PROCESS_STEPS = [
     step: 2,
     id: "combiner",
     short: "2. Fusilera DC",
-    title: "Caja Combinadora DC IP65 / NEMA 4X · Fusilera gPV y DPS",
-    cable: "Bajada directa < 2 m en 6 mm² (#10 AWG) + EMT/IMC 3/4\" → Portafusibles 1000 V + DPS",
-    detail: "Al ubicar el gabinete justo al lado derecho de Petit, los strings 2S bajan directo (< 2 m) minimizando pérdidas y metraje de cable solar.",
+    title: "Caja Combinadora DC IP65 · Fusibles gPV y DPS",
+    cable: "Protección DC de strings solares (108 V DC) + seccionador",
+    detail: "Agrupa y protege las cadenas de paneles solares justo al entrar al gabinete.",
     color: "#f97316",
     camera: { position: [36.8, 2.8, 10.5], target: [42.4, 2.65, 10.5] },
   },
   {
     step: 3,
     id: "mppt",
-    short: "3. MPPT 100A",
-    title: "Controlador Solar MPPT 100 A / 150 V + Breaker DC 125 A",
-    cable: "Salida THHN 4 AWG con terminales de ojo cobre estañado → Breaker DC 100–125 A",
-    detail: "Convierte ~108 V DC (43,26 A FV) a bus regulado 48 V / 52 V DC (~71,54 A por MPPT). 1 unidad en Nodo 1 y 2 en Nodo 2.",
+    short: "3. MPPT 100 A",
+    title: "Controlador Solar Swing Energy MPPT 100 A / 150 V",
+    cable: "Entrada FV 108 V DC → Salida regulada 48 V DC",
+    detail: "Optimiza la carga solar hacia el banco de baterías de litio de 48 V.",
     color: "#38bdf8",
     camera: { position: [36.6, 2.65, 9.8], target: [42.4, 2.55, 9.8] },
   },
   {
     step: 4,
     id: "busbar",
-    short: "4. Barraje 48V",
-    title: "Barraje DC 48 V de Cobre Estañado (+ Rojo / - Negro)",
-    cable: "Busbar cobre estañado sobre aisladores · Punto común MPPT ↔ Baterías ↔ Inversor",
-    detail: "Distribuye y equilibra la corriente continua en 48 V con mínima caída de tensión y máxima seguridad térmica.",
+    short: "4. Barraje 48 V",
+    title: "Barraje DC 48 V (+ Rojo / - Negro)",
+    cable: "Punto común 48 V DC: MPPT ↔ Baterías ↔ Inversor",
+    detail: "Distribuye y equilibra la energía en 48 V DC con mínima caída de tensión.",
     color: "#ef4444",
     camera: { position: [36.7, 2.15, 9.75], target: [42.4, 2.0, 9.75] },
   },
   {
     step: 5,
     id: "battery",
-    short: "5. LiFePO₄ + 250A",
-    title: "Banco Rack LiFePO₄ 48 V / 200 Ah + Breaker Caja Moldeada 250 A",
-    cable: "Cable THHN 1/0 – 2/0 AWG (< 2 m) ponchado hidráulicamente → Breaker DC 250 A / 125 V",
-    detail: "Almacena 19,2 kWh brutos (2 bat.) en Nodo 1 y 28,8 kWh (3 bat.) en Nodo 2 sobre plataforma elevada +30 cm.",
+    short: "5. Baterías 48 V",
+    title: "Baterías Rack Swing Energy LiFePO₄ 48 V / 200 Ah",
+    cable: "2 baterías en Nodo 1 · 3 baterías en Nodo 2 + Breaker DC 250 A",
+    detail: "Almacenamiento de 6 horas de respaldo sobre plataforma elevada (+30 cm).",
     color: "#22c55e",
     camera: { position: [36.5, 1.65, 9.75], target: [42.1, 1.4, 9.75] },
   },
@@ -58,29 +63,29 @@ export const ELECTRICAL_PROCESS_STEPS = [
     step: 6,
     id: "inverter",
     short: "6. Inversor SPI",
-    title: "Inversor Híbrido SPI Series (12 kW / 5 kW · 48 V → 120/240 V AC)",
-    cable: "Conversión DC 48 V → AC 120/240 V onda senoidal pura · Transferencia < 10 ms",
-    detail: "Gestiona automáticamente prioridad Solar → Batería → Red y sincroniza con el BMS de las baterías de litio.",
+    title: "Inversor Híbrido Swing Energy SPI Series (48 V → 110/220 V)",
+    cable: "Onda senoidal pura 110/220 V AC · Cambio automático",
+    detail: "Convierte los 48 V DC de paneles y baterías en voltaje AC estable para las cargas.",
     color: "#60a5fa",
     camera: { position: [36.7, 2.55, 10.4], target: [42.4, 2.4, 10.4] },
   },
   {
     step: 7,
     id: "acpanel",
-    short: "7. Breakers AC",
-    title: "Tablero AC IP65 · Breakers 50 A / 25 A, DPS 275 V y Bypass I–0–II 63 A",
-    cable: "Acometida lateral directa < 1,5 m en THHN 8/10 AWG con prensacables IP68",
-    detail: "Conecta directo hacia el Soft Starter y el tablero lateral de Cava «Petit», ahorrando más de 10 m de canalización y cable.",
+    short: "7. Tablero AC",
+    title: "Tablero de Protecciones AC · Breakers y Bypass",
+    cable: "Salida protegida 220 V AC / 110 V AC + selector Bypass manual",
+    detail: "Protege los circuitos de salida y permite mantenimiento sin detener los equipos.",
     color: "#eab308",
     camera: { position: [36.6, 2.55, 9.0], target: [42.4, 2.45, 9.0] },
   },
   {
     step: 8,
     id: "load",
-    short: "8. Carga y Tierra",
-    title: "Soft Starter → Cava «Petit» (< 1,5 m) + Puesta a Tierra (< 5 Ω)",
-    cable: "Soft Starter (-40% LRA) pegado al tablero de Petit + Cobre #6 AWG → 2 Copperweld 254 µm",
-    detail: "Conexión inmediata entre el Gabinete IP65, el Soft Starter y Cava «Petit» sobre plataforma antibaldeo reforzada.",
+    short: "8. Respaldo Cava",
+    title: "Alimentación Directa Cava «Petit» (220 V / 13 A)",
+    cable: "Soft Starter 220 V + Puesta a tierra",
+    detail: "Conexión directa al lado de Cava «Petit» garantizando 6 horas continuas de frío.",
     color: "#10b981",
     camera: { position: [34.8, 2.35, 7.8], target: [42.5, 1.7, 7.6] },
   },
@@ -142,6 +147,10 @@ export function Node1ElectricalChain({
   activeProcessStep = 0,
   showStepCallout = false,
 }) {
+  const inverterTex = useMemo(() => createSwingInverterTexture("12 kW"), []);
+  const mpptTex = useMemo(() => createSwingMpptTexture(), []);
+  const batteryTex = useMemo(() => createSwingBatteryRackTexture(), []);
+
   const isStep = (n) => activeProcessStep === n;
   const pvPulse = solarFactor > 0.08 ? "#facc15" : null;
   const dcPulse = gridOutage ? "#22c55e" : "#38bdf8";
@@ -211,38 +220,37 @@ export function Node1ElectricalChain({
       </group>
 
       {/* ================================================================= */}
-      {/* ETAPA 3: CONTROLADOR MPPT 100 A / 150 V + BREAKER DC 125 A        */}
+      {/* ETAPA 3: CONTROLADOR SWING ENERGY MPPT 100 A / 150 V (Cat. p. 37) */}
       {/* ================================================================= */}
       {Array.from({ length: Math.min(mpptCount, 2) }).map((_, mi) => (
         <group key={`mppt-unit-${mi}`} position={[-1.2, 2.38, -0.1 + mi * 0.44]}>
+          {/* Matte light-grey Swing Energy chassis */}
           <mesh castShadow>
-            <boxGeometry args={[0.22, 0.5, 0.36]} />
+            <boxGeometry args={[0.22, 0.52, 0.36]} />
             <meshStandardMaterial
-              color="#0c4a6e"
+              color="#dde2e7"
               emissive={isStep(3) ? "#38bdf8" : "#000000"}
-              emissiveIntensity={isStep(3) ? 0.55 : 0}
+              emissiveIntensity={isStep(3) ? 0.35 : 0}
               roughness={0.34}
-              metalness={0.48}
+              metalness={0.28}
             />
           </mesh>
-          {/* Cooling fins */}
-          {[-0.12, -0.04, 0.04, 0.12].map((rz, ri) => (
-            <mesh key={ri} position={[0.02, 0, rz]}>
-              <boxGeometry args={[0.24, 0.46, 0.015]} />
-              <meshStandardMaterial color="#082f49" metalness={0.6} roughness={0.35} />
-            </mesh>
-          ))}
-          {/* LCD Display */}
-          <mesh position={[0.116, 0.08, 0]}>
-            <planeGeometry args={[0.18, 0.1]} />
-            <meshBasicMaterial color="#f4b83a" />
+          {/* Signature royal-blue bottom band */}
+          <mesh position={[0, -0.22, 0]}>
+            <boxGeometry args={[0.226, 0.085, 0.366]} />
+            <meshStandardMaterial color="#1265a8" roughness={0.35} metalness={0.2} />
+          </mesh>
+          {/* Official Swing Energy MPPT 100A faceplate facing +X */}
+          <mesh position={[0.114, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.35, 0.51]} />
+            <meshStandardMaterial map={mpptTex} roughness={0.28} />
           </mesh>
           {/* Breaker DC 100-125 A directly below MPPT */}
-          <mesh position={[0.03, -0.34, 0]}>
+          <mesh position={[0.03, -0.35, 0]}>
             <boxGeometry args={[0.12, 0.12, 0.12]} />
             <meshStandardMaterial color="#e2e8f0" roughness={0.4} />
           </mesh>
-          <mesh position={[0.095, -0.34, 0]}>
+          <mesh position={[0.095, -0.35, 0]}>
             <boxGeometry args={[0.03, 0.04, 0.07]} />
             <meshStandardMaterial color="#2563eb" />
           </mesh>
@@ -308,68 +316,70 @@ export function Node1ElectricalChain({
         </mesh>
       </group>
 
-      {/* Rack LiFePO4 48 V / 200 Ah (Elevated 30 cm off floor) */}
+      {/* Rack LiFePO4 Swing Energy 48 V / 200 Ah (Cat. p. 25, Elevated +30 cm) */}
       <group position={[-0.75, 0.3, 0.05]}>
         <mesh position={[0, 0.52, 0]} castShadow>
           <boxGeometry args={[0.92, 1.04, 1.75]} />
           <meshStandardMaterial
-            color="#1f2937"
+            color="#1e293b"
             emissive={isStep(5) ? "#166534" : "#000000"}
-            emissiveIntensity={isStep(5) ? 0.45 : 0}
+            emissiveIntensity={isStep(5) ? 0.35 : 0}
             roughness={0.55}
-            metalness={0.6}
+            metalness={0.62}
           />
         </mesh>
         {Array.from({ length: Math.min(batteryCount, 4) }).map((_, bi) => (
           <group key={`bat-n1-${bi}`} position={[0.04, 0.18 + bi * 0.24, 0]}>
+            {/* White/Light-grey Swing Energy Rack Battery Body */}
             <mesh>
-              <boxGeometry args={[0.88, 0.19, 1.62]} />
-              <meshStandardMaterial color="#374151" roughness={0.42} metalness={0.48} />
+              <boxGeometry args={[0.88, 0.2, 1.62]} />
+              <meshStandardMaterial color="#e5e9ee" roughness={0.36} metalness={0.32} />
             </mesh>
-            {/* Positive & Negative front rack terminal lugs */}
-            <mesh position={[0.45, 0, -0.64]}>
-              <cylinderGeometry args={[0.022, 0.022, 0.04, 8]} />
-              <meshStandardMaterial color="#dc2626" />
+            {/* Official Swing Energy 48V 200Ah Faceplate facing +X */}
+            <mesh position={[0.445, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <planeGeometry args={[1.6, 0.195]} />
+              <meshStandardMaterial map={batteryTex} roughness={0.28} />
             </mesh>
-            <mesh position={[0.45, 0, -0.54]}>
-              <cylinderGeometry args={[0.022, 0.022, 0.04, 8]} />
-              <meshStandardMaterial color="#111827" />
-            </mesh>
-            {/* Live BMS SoC LED bar */}
-            <mesh position={[0.45, 0, 0.08]}>
-              <boxGeometry args={[0.02, 0.05, 0.45]} />
+            {/* Twin Metallic Side Rack Handles */}
+            {[-0.75, 0.75].map((hz, hi) => (
+              <mesh key={hi} position={[0.47, 0, hz]}>
+                <boxGeometry args={[0.05, 0.11, 0.025]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+              </mesh>
+            ))}
+            {/* Active BMS LED */}
+            <mesh position={[0.455, 0.045, 0.36]}>
+              <sphereGeometry args={[0.015, 8, 8]} />
               <meshBasicMaterial color={gridOutage ? "#f59e0b" : "#22c55e"} />
-            </mesh>
-            {/* BMS green comms LED */}
-            <mesh position={[0.45, 0, 0.54]}>
-              <boxGeometry args={[0.02, 0.05, 0.24]} />
-              <meshBasicMaterial color="#38bdf8" />
             </mesh>
           </group>
         ))}
       </group>
 
       {/* ================================================================= */}
-      {/* ETAPA 6: INVERSOR HÍBRIDO SPI SERIES (12 kW / 5 kW)               */}
+      {/* ETAPA 6: INVERSOR HÍBRIDO SWING ENERGY SPI SERIES (Cat. p. 29-30) */}
       {/* ================================================================= */}
       <group position={[-1.18, 2.15, -0.78]}>
+        {/* Matte white industrial body */}
         <mesh castShadow>
-          <boxGeometry args={[0.3, 0.82, 0.6]} />
+          <boxGeometry args={[0.3, 0.84, 0.6]} />
           <meshStandardMaterial
-            color="#f5f7fa"
+            color="#f1f4f7"
             emissive={isStep(6) ? "#3b82f6" : "#000000"}
-            emissiveIntensity={isStep(6) ? 0.45 : 0}
+            emissiveIntensity={isStep(6) ? 0.32 : 0}
             roughness={0.3}
-            metalness={0.14}
+            metalness={0.16}
           />
         </mesh>
-        <mesh position={[0.155, 0.05, 0]}>
-          <boxGeometry args={[0.02, 0.24, 0.34]} />
-          <meshStandardMaterial color="#111827" roughness={0.3} />
+        {/* Signature Royal Blue Bottom Band */}
+        <mesh position={[0, -0.345, 0]}>
+          <boxGeometry args={[0.306, 0.15, 0.606]} />
+          <meshStandardMaterial color="#1c75bc" roughness={0.34} metalness={0.18} />
         </mesh>
-        <mesh position={[0.17, 0.05, 0]}>
-          <planeGeometry args={[0.26, 0.14]} />
-          <meshBasicMaterial color={gridOutage ? "#22c55e" : "#38bdf8"} />
+        {/* Official Swing Energy SPI Series Faceplate facing +X */}
+        <mesh position={[0.155, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.59, 0.83]} />
+          <meshStandardMaterial map={inverterTex} roughness={0.28} />
         </mesh>
       </group>
 

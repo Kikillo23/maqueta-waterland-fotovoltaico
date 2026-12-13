@@ -150,8 +150,8 @@ export default function EnergySimulationLayer({
         {showLabels && (
           <Html position={[0, 3.6, 0]} center distanceFactor={62} zIndexRange={[9, 0]}>
             <div className={`grid-badge ${gridOutage ? "grid-badge--down" : ""}`}>
-              <strong>{gridOutage ? "Red Comercial: CORTE" : "Acometida Red Comercial"}</strong>
-              <span>{gridOutage ? "Nodos independientes 48 V activos" : "Perímetro seco este/sur (0% piscinas)"}</span>
+              <strong>{gridOutage ? "Red: CORTE" : "Acometida Red"}</strong>
+              <span>{gridOutage ? "Respaldo 48 V activo" : "Ruta perimetral seca"}</span>
             </div>
           </Html>
         )}
@@ -174,8 +174,8 @@ export default function EnergySimulationLayer({
         radius={0.11}
         label={
           gridOutage
-            ? `Nodo 1 Autónomo · LiFePO₄ ${Math.round(socPercent)}% (${phase.loadNode1Kw.toFixed(2)} kW)`
-            : `Perímetro Seco Este → Gabinete Petit · PV ${pvNode1Kw.toFixed(1)} kW`
+            ? `Nodo 1 · 220 V (${Math.round(socPercent)}% bat.)`
+            : `Red → Nodo 1 (Petit · 220 V)`
         }
         labelPosIndex={1}
         showLabels={showLabels}
@@ -200,10 +200,10 @@ export default function EnergySimulationLayer({
         radius={0.11}
         label={
           !hasNode2
-            ? "Nodo 2: Sin PV en Piloto (solo Red)"
+            ? "Nodo 2: Solo Red"
             : gridOutage
-            ? `Nodo 2 Autónomo · LiFePO₄ ${Math.round(socPercent)}% (${phase.loadNode2Kw.toFixed(2)} kW)`
-            : `Perímetro Seco Sur → Gabinete Nodo 2 · PV ${pvNode2Kw.toFixed(1)} kW`
+            ? `Nodo 2 · 110/220 V (${Math.round(socPercent)}% bat.)`
+            : `Red → Nodo 2 (Datos · 110/220 V)`
         }
         labelPosIndex={2}
         showLabels={showLabels}
@@ -227,7 +227,7 @@ export default function EnergySimulationLayer({
           {showLabels && (
             <Html position={[6.0, 7.6, 40.5]} center distanceFactor={64} zIndexRange={[8, 0]}>
               <div className={`flow-chip ${gridOutage ? "flow-chip--backup" : "flow-chip--solar"}`}>
-                2 Gabinetes Independientes · Monitoreo BMS (0% sobre piscinas)
+                2 Gabinetes Independientes · 48 V DC
               </div>
             </Html>
           )}

@@ -390,14 +390,121 @@ input {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
-/* Keep Drawer clear of bottom dual navbar */
+/* Keep Drawer clear of bottom navbar */
 .drawer {
   top: 70px;
-  bottom: 112px;
+  bottom: 76px;
 }
 
 .zone-card {
   top: 70px;
+}
+
+.bottom-navbar--compact {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 7px 12px;
+}
+
+.swing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.equip-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.equip-list li {
+  position: relative;
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #dbe7f3;
+}
+
+.equip-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.voltage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.voltage-badge--off {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+}
+
+.zone-loads__muted {
+  opacity: 0.65;
+}
+
+.room-card {
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--navy-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.room-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.room-card__tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.room-card__head h3 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.room-card__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .brand {

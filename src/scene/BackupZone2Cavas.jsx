@@ -535,8 +535,8 @@ export default function BackupZone2Cavas({
             >
               <span className="map-pin__dot" style={{ background: "#22c55e", boxShadow: "0 0 8px #22c55e" }} />
               <span className="map-pin__text">
-                <strong>Nodo 1 · Cava «Petit» ({nodeKwp} kWp)</strong>
-                <small>{panelCount}×620 Wp (2S×3P) · Conexión directa &lt;2 m</small>
+                <strong>Cava «Petit» · 220 V</strong>
+                <small>{panelCount} paneles 620 W · Respaldo 6 h</small>
               </span>
             </button>
           </Html>
@@ -551,8 +551,8 @@ export default function BackupZone2Cavas({
             >
               <span className="map-pin__dot" style={{ background: "#ef4444", boxShadow: "0 0 8px #ef4444" }} />
               <span className="map-pin__text">
-                <strong>Gabinete IP65 · Al lado de Petit</strong>
-                <small>Plataforma +30 cm · {batteryCount} bat. · Ahorro de cable</small>
+                <strong>Gabinete Nodo 1</strong>
+                <small>48 V DC · {batteryCount} bat. · SPI</small>
               </span>
             </button>
           </Html>
