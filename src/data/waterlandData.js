@@ -1,0 +1,447 @@
+export const SITE_INFO = {
+  project: "Sistema Fotovoltaico de Respaldo (6 Horas)",
+  park: "Parque Waterland Mundo Marino",
+  location: "Pampatar / Playa El Ángel, Isla de Margarita, Edo. Nueva Esparta",
+  catalog: "Catálogo Swing Energy",
+  date: "12 de diciembre de 2026",
+  lat: 10.990994451488467,
+  lng: -63.81188567671331,
+  coordsLabel: "10.990994° N, 63.811886° W",
+  hsp: 5.2,
+  pr: 0.8,
+  dod: 0.85,
+  batEff: 0.95,
+  corrosivity: "C5-M / CX (IEC 61701 Sev. 6)",
+  installedPowerKw: 108.77,
+  simultaneousDemandKw: 91.56,
+  dailyConsumptionKwh: 2468.68,
+  panelModel: "Swing Energy Monocristalino N-Type Glass-Glass 620 Wp",
+  panelDimensions: "2,382 × 1,134 × 30 mm (32,5 kg)",
+  panelVoc: 51.5,
+  co2Avoided25yTons: 169.1,
+  gen25yKwh: 376563,
+  dailyGen16PanelsKwh: 41.27,
+};
+
+export const PHASES = {
+  Piloto: {
+    id: "Piloto",
+    label: "Piloto Petit",
+    shortTitle: "Solo Cava «Petit»",
+    scope: "Solo Nodo 1 — Cava Cuarto «Petit» (220 V / 13 A, ciclo 4 h marcha / 20 min defrost)",
+    autonomyHours: 6,
+    usefulKwh: 13.46,
+    grossKwh: 19.2,
+    batteryVoltage: 48,
+    batteryAh: 200,
+    batteryModulesTotal: 2,
+    batteriesNode1: 2,
+    batteriesNode2: 0,
+    panelWatt: 620,
+    panelsNode1: 6, // 2S × 3P (3,72 kWp)
+    panelsNode2: 0,
+    pvPowerKwp: 3.72,
+    mpptNode1: 1,
+    mpptNode2: 0,
+    ac24kActive: false,
+    activeLoadKw: 2.244,
+    loadNode1Kw: 2.244,
+    loadNode2Kw: 0,
+    inverterSummary: "1 × Inversor Híbrido SPI (5–12 kW) + 1 × MPPT 100 A / 150 V",
+    investmentRange: "~$10.500 – $11.500 USD",
+    badgeColor: "#38bdf8",
+    isFutureExpansion: false,
+  },
+  "1A": {
+    id: "1A",
+    label: "Opción 1A",
+    shortTitle: "Petit + Telecom (CON A/A)",
+    scope: "Nodo 1: Cava «Petit» (13 A) + Nodo 2: Telecom, CCTV y Servidores CON Aire 24.000 BTU",
+    autonomyHours: 6,
+    usefulKwh: 36.63,
+    grossKwh: 48.0,
+    batteryVoltage: 48,
+    batteryAh: 200,
+    batteryModulesTotal: 5,
+    batteriesNode1: 2, // 19,2 kWh brutos
+    batteriesNode2: 3, // 28,8 kWh brutos
+    panelWatt: 620,
+    panelsNode1: 6, // 2S × 3P (3,72 kWp, 6,904 m)
+    panelsNode2: 10, // 2S × 5P = 2S×3P + 2S×2P (6,20 kWp, 11,520 m)
+    pvPowerKwp: 9.92,
+    mpptNode1: 1,
+    mpptNode2: 2,
+    ac24kActive: true,
+    activeLoadKw: 6.1055, // 2.244 + 3.8615
+    loadNode1Kw: 2.244,
+    loadNode2Kw: 3.8615,
+    inverterSummary: "2 × Inversor Híbrido SPI Series (12+12 kW o 5+12 kW) + 3 × MPPT 100 A/150 V",
+    investmentRange: "~$25.500 – $28.500 USD (Equipos: $26.075 / $24.260)",
+    badgeColor: "#f4b83a",
+    isFutureExpansion: false,
+  },
+  "1B": {
+    id: "1B",
+    label: "Opción 1B",
+    shortTitle: "Petit + Telecom (SIN A/A)",
+    scope: "Nodo 1: Cava «Petit» + Nodo 2: Telecom y CCTV apagando Aire 24.000 BTU durante cortes",
+    autonomyHours: 6,
+    usefulKwh: 26.88,
+    grossKwh: 38.4,
+    batteryVoltage: 48,
+    batteryAh: 200,
+    batteryModulesTotal: 4,
+    batteriesNode1: 2, // 19,2 kWh brutos
+    batteriesNode2: 2, // 19,2 kWh brutos
+    panelWatt: 620,
+    panelsNode1: 6, // 2S × 3P (3,72 kWp)
+    panelsNode2: 6, // 2S × 3P (3,72 kWp)
+    pvPowerKwp: 7.44,
+    mpptNode1: 1,
+    mpptNode2: 1,
+    ac24kActive: false,
+    activeLoadKw: 4.4805, // 2.244 + 2.2365
+    loadNode1Kw: 2.244,
+    loadNode2Kw: 2.2365,
+    inverterSummary: "2 × Inversor Híbrido SPI Series + 2 × MPPT 100 A/150 V",
+    investmentRange: "~$20.500 – $23.000 USD",
+    badgeColor: "#22c55e",
+    isFutureExpansion: false,
+  },
+  PlanB: {
+    id: "PlanB",
+    label: "Plan B",
+    shortTitle: "+ Cavas N.º 2 y N.º 3",
+    scope: "Ampliación modular en galpón de cavas: Cava N.º 2 (25 A / 4.675 W) y Cava N.º 3 (18 A / 3.366 W)",
+    autonomyHours: 6,
+    usefulKwh: 81.17, // 36.63 + 44.54
+    grossKwh: 105.6, // 48.0 + 57.6
+    batteryVoltage: 48,
+    batteryAh: 200,
+    batteryModulesTotal: 11, // 5 + 6
+    batteriesNode1: 8,
+    batteriesNode2: 3,
+    panelWatt: 620,
+    panelsNode1: 24, // 6 + 18 ampliación techo cavas (doble faldón)
+    panelsNode2: 10,
+    pvPowerKwp: 21.08,
+    mpptNode1: 4,
+    mpptNode2: 2,
+    ac24kActive: true,
+    activeLoadKw: 13.53,
+    loadNode1Kw: 9.67,
+    loadNode2Kw: 3.86,
+    inverterSummary: "Fase 1A + 2 inversores en paralelo en Galpón de Cavas",
+    investmentRange: "+$38.000 – $42.000 USD (adicional)",
+    badgeColor: "#14b8a6",
+    isFutureExpansion: true,
+  },
+  PlanC: {
+    id: "PlanC",
+    label: "Plan C",
+    shortTitle: "+ Chiller 5 HP y Bombas",
+    scope: "Soporte vital trifásico: Chiller 5 HP (4.388 W), bombas críticas de oxigenación y cafetería",
+    autonomyHours: 6,
+    usefulKwh: 236.63,
+    grossKwh: 297.6,
+    batteryVoltage: 48,
+    batteryAh: 200,
+    batteryModulesTotal: 31,
+    batteriesNode1: 12,
+    batteriesNode2: 19,
+    panelWatt: 620,
+    panelsNode1: 24,
+    panelsNode2: 20, // Representación modular + campo de soporte vital
+    pvPowerKwp: 59.52,
+    mpptNode1: 4,
+    mpptNode2: 8,
+    ac24kActive: true,
+    activeLoadKw: 39.4,
+    loadNode1Kw: 9.67,
+    loadNode2Kw: 29.73,
+    inverterSummary: "Arreglo trifásico escalado (+6 a 8 inversores híbridos) + Soft Starters",
+    investmentRange: "+$105.000 – $120.000 USD (adicional)",
+    badgeColor: "#f97316",
+    isFutureExpansion: true,
+  },
+};
+
+export const BACKUP_ZONES = {
+  node1: {
+    id: "node1",
+    code: "Nodo 1",
+    name: "Galpón de Cavas — Cava «Petit»",
+    role: "Cadena de Frío Fauna Marina (220 V / 13 A) — Micro-sistema autónomo",
+    roofType: "Techo a doble agua Acerolit · Largo total 16,69 m (6,904 m ocupados / 9,786 m libres)",
+    tilt: "Montaje coplanar paralelo (12–15 cm de despeje) · Aluminio anodizado ≥20 µm + AISI 316 + Bird Mesh",
+    stringSpec: "6 × 620 Wp N-Type (195 kg) · Arreglo 2S × 3P (108,15 V DC ≤ 150 V) · 1 × MPPT 100 A/150 V",
+    storageSpec: "2 baterías rack LiFePO₄ 48 V / 200 Ah (19,2 kWh brutos / 15,50 kWh útiles) · Breaker DC 250 A",
+    loads: [
+      { name: "Cava Cuarto «Petit» (220 V / 13 A)", power: "2.431 W nom." },
+      { name: "Promedio ciclo 4 h / 20 min defrost", power: "2.244 W (13,46 kWh/6h)" },
+      { name: "Kit Soft Starter monofásico 220 V", power: "-40% pico LRA" },
+    ],
+    protection: "Gabinete IP65/NEMA 4X a 30 cm del suelo · Bypass I–0–II 63 A · EMT/IMC 3/4\" · Tierra < 5 Ω",
+    position: [-20.5, 0, -4.8],
+  },
+  node2: {
+    id: "node2",
+    code: "Nodo 2",
+    name: "Cuarto de Datos / Telecomunicaciones",
+    role: "Servidores, CCTV, Fibra, Telefonía y A/A 24.000 BTU — Edificio Principal Sur",
+    roofType: "Techo a doble agua Acerolit · Largo total 23,54 m (11,520 m ocupados / 12,020 m libres)",
+    tilt: "Montaje coplanar paralelo (12–15 cm despeje) · Sin efecto vela ni glare hacia piscinas/aviario",
+    stringSpec: "10 × 620 Wp N-Type (325 kg) · MPPT #1 (2S×3P = 6) + MPPT #2 (2S×2P = 4) · 108,15 V DC",
+    storageSpec: "3 baterías rack LiFePO₄ 48 V / 200 Ah (28,8 kWh brutos) · Inversor Híbrido SPI 12 kW",
+    loads: [
+      { name: "Aire Acondicionado 24.000 BTU (65%)", power: "2.500 W (1.625 W prom.)" },
+      { name: "Servidores (Int 600 + Tel 450 + Rem 200)", power: "1.250 W" },
+      { name: "Fuente Cámaras CCTV + DVR + Red", power: "946,5 W" },
+      { name: "Bombillo LED Sala (12 h/día)", power: "40 W" },
+    ],
+    protection: "Gabinete IP65/NEMA 4X elevado 30 cm · 2 × MPPT 100 A/150 V · DPS DC/AC · Bypass 63 A",
+    position: [-24.5, 0, 30.0],
+  },
+};
+
+export const DIRECT_COMPARISON = [
+  { param: "Potencia nominal instalada", node1: "2.431,0 W (220 V × 13 A × 0,85)", node2: "4.736,5 W (Serv. + CCTV + A/A)" },
+  { param: "Potencia promedio real", node1: "2.244,0 W (F_trab 0,9231)", node2: "3.861,5 W (2.236,5 + 1.625 A/A)" },
+  { param: "Energía diaria equivalente", node1: "53,86 kWh/día", node2: "92,20 kWh/día" },
+  { param: "Energía en 6 horas de corte", node1: "13,46 kWh", node2: "23,17 kWh (13,42 sin A/A)" },
+  { param: "Cálculo exacto paneles (620 Wp)", node1: "5,22 paneles", node2: "8,98 paneles" },
+  { param: "Paneles adoptados (arreglo par)", node1: "6 paneles (3,72 kWp · 2S×3P)", node2: "10 paneles (6,20 kWp · 2S×5P)" },
+  { param: "Largo ocupado en techo Acerolit", node1: "6,904 m de 16,69 m (195 kg)", node2: "11,520 m de 23,54 m (325 kg)" },
+  { param: "Baterías LiFePO₄ 48 V / 200 Ah", node1: "2 un. (19,2 kWh brutos)", node2: "3 un. (28,8 kWh brutos)" },
+  { param: "Controladores MPPT (100 A / 150 V)", node1: "1 MPPT (108,15 V · 43,26 A)", node2: "2 MPPT (6 + 4 pan. · 108,15 V)" },
+  { param: "Inversor Híbrido SPI Series", node1: "1 un. (12 kW o 5 kW)", node2: "1 un. (12 kW)" },
+];
+
+export const MPPT_STRINGS_TABLE = [
+  {
+    controller: "Nodo 1 — MPPT «Petit» (100 A)",
+    panels: "6 (3.720 Wp)",
+    array: "2S × 3P",
+    vmax: "108,15 V DC",
+    imp: "~43,26 A",
+    i48v: "~71,54 A",
+    price: "$380 USD",
+  },
+  {
+    controller: "Nodo 2 — MPPT #1 Telecom (100 A)",
+    panels: "6 (3.720 Wp)",
+    array: "2S × 3P",
+    vmax: "108,15 V DC",
+    imp: "~43,26 A",
+    i48v: "~71,54 A",
+    price: "$380 USD",
+  },
+  {
+    controller: "Nodo 2 — MPPT #2 Telecom (100 A)",
+    panels: "4 (2.480 Wp)",
+    array: "2S × 2P",
+    vmax: "108,15 V DC",
+    imp: "~28,84 A",
+    i48v: "~47,69 A",
+    price: "$380 USD",
+  },
+  {
+    controller: "TOTAL CONTROLADORES (Límite ≤ 150 V DC)",
+    panels: "16 (9.920 Wp)",
+    array: "8 strings 2S",
+    vmax: "≤ 150 V DC",
+    imp: "~115,36 A",
+    i48v: "~190,77 A",
+    price: "$1.140 USD",
+    isTotal: true,
+  },
+];
+
+export const ECONOMIC_SUMMARY = [
+  { item: "Panel solar 620 W N-Type (Glass-Glass)", qty: "16 (6 + 10)", unit: "$225", optA: "$3.600", optB: "$3.600" },
+  { item: "Batería litio rack LiFePO₄ 48 V / 200 Ah", qty: "5 (2 + 3)", unit: "$2.915", optA: "$14.575", optB: "$14.575" },
+  { item: "Controlador solar MPPT 100 A / 150 V", qty: "3 (1 + 2)", unit: "$380", optA: "$1.140", optB: "$1.140" },
+  { item: "Inversor híbrido 12 kW SPI Series", qty: "2 (ó 1 Telecom)", unit: "$3.380", optA: "$6.760", optB: "$3.380" },
+  { item: "Inversor híbrido 5 kW SPI Series", qty: "0 (ó 1 «Petit»)", unit: "$1.565", optA: "$0", optB: "$1.565" },
+  { item: "SUBTOTAL EQUIPOS SWING ENERGY", qty: "—", unit: "—", optA: "$26.075 USD", optB: "$24.260 USD", isTotal: true },
+];
+
+export const CABLING_TABLE = [
+  {
+    run: "Paneles → Caja combinadora → MPPT 100 A",
+    cable: "Cable solar 1 × 6 mm² ($330/rollo) / #10 AWG XLPE",
+    hardware: "3 pares MC4 IP68 (Nodo 1) / 5 pares (Nodo 2), Conduit EMT/IMC 3/4\" rain-tight",
+  },
+  {
+    run: "MPPT 100 A → Barraje 48 V",
+    cable: "THHN 4 AWG ($955/rollo)",
+    hardware: "Terminales de ojo cobre estañado + termocontraíble (breaker DC 100–125 A)",
+  },
+  {
+    run: "Baterías 48 V → Breaker 250 A → Inversor",
+    cable: "THHN 1/0 AWG ($2.100/rollo) o 2/0 AWG (< 2 m)",
+    hardware: "Terminales de ojo cobre estañado ponchados hidráulicamente · Breaker caja moldeada 250 A",
+  },
+  {
+    run: "Tablero ↔ Bypass I–0–II (63 A) ↔ Inversor ↔ Cava",
+    cable: "THHN 8 AWG ($350/rollo) y 10–12 AWG en ramal 13 A / 25 A",
+    hardware: "Prensacables herméticos PG/NPT IP68 · Breakers 50 A / 25 A · DPS 275 V AC · Soft Starter",
+  },
+  {
+    run: "Marcos, rieles y gabinete → Malla de tierra",
+    cable: "Cobre desnudo #6 AWG",
+    hardware: "Clips AISI 316, 2 barras copperweld (254 µm) y soldadura exotérmica (< 5 Ω)",
+  },
+];
+
+export const MASTER_LOAD_TABLE = [
+  { area: "Bombeo Trifásico", equip: "Bomba 7,5 HP", qty: 1, totalW: "6.582 W", kwhDay: "157,98", simultW: "5.595 W", phase: "Plan C" },
+  { area: "Bombeo Trifásico", equip: "Bombas 5,5 HP", qty: 6, totalW: "28.962 W", kwhDay: "695,10", simultW: "24.618 W", phase: "Plan C" },
+  { area: "Bombeo Trifásico", equip: "Bombas 4,5 HP", qty: 6, totalW: "23.696 W", kwhDay: "568,72", simultW: "20.142 W", phase: "Plan C" },
+  { area: "Bombeo Bifásico", equip: "Bomba 3 HP", qty: 1, totalW: "2.633 W", kwhDay: "63,19", simultW: "2.238 W", phase: "Plan C" },
+  { area: "Bombeo Bifásico", equip: "Bombas 2 HP", qty: 6, totalW: "10.532 W", kwhDay: "252,76", simultW: "8.952 W", phase: "Plan C" },
+  { area: "Bombeo Bifásico", equip: "Bombas 1 HP", qty: 3, totalW: "2.633 W", kwhDay: "63,19", simultW: "2.238 W", phase: "Plan C" },
+  { area: "Bombeo Monofásico", equip: "Bombas 0,5 HP (1/2 HP)", qty: 7, totalW: "3.072 W", kwhDay: "73,72", simultW: "2.611 W", phase: "Plan C" },
+  { area: "Bombeo DC (24 V)", equip: "Bombas DC 1,6 HP (24 V)", qty: 2, totalW: "2.808 W", kwhDay: "67,40", simultW: "2.387 W", phase: "Plan C" },
+  { area: "Enfriamiento Agua", equip: "Chiller 5 HP (220 V Bifásico)", qty: 1, totalW: "4.388 W", kwhDay: "73,72", simultW: "4.388 W", phase: "Plan C" },
+  { area: "Cavas Cuarto (220 V)", equip: "Cava «Petit» (13 A Monofásica)", qty: 1, totalW: "2.431 W", kwhDay: "53,86", simultW: "1.945 W", phase: "Fase 1", highlight: true },
+  { area: "Cavas Cuarto (220 V)", equip: "Cava Cuarto N.º 2 (25 A Monof.)", qty: 1, totalW: "4.675 W", kwhDay: "103,57", simultW: "3.740 W", phase: "Plan B" },
+  { area: "Cavas Cuarto (220 V)", equip: "Cava Cuarto N.º 3 (18 A Monof.)", qty: 1, totalW: "3.366 W", kwhDay: "74,57", simultW: "2.693 W", phase: "Plan B" },
+  { area: "Cafetería (Est.)", equip: "Freezers horizontales", qty: 9, totalW: "3.150 W", kwhDay: "49,14", simultW: "2.205 W", phase: "Plan C" },
+  { area: "Cafetería (Est.)", equip: "Exhibidores refrigerados", qty: 3, totalW: "1.350 W", kwhDay: "21,06", simultW: "945 W", phase: "Plan C" },
+  { area: "Cafetería (Est.)", equip: "Neveras comerciales", qty: 15, totalW: "3.750 W", kwhDay: "58,50", simultW: "2.625 W", phase: "Plan C" },
+  { area: "Servidores / Telecom", equip: "Tel (450W) + Int (600W) + Rem (200W)", qty: 3, totalW: "1.250 W", kwhDay: "30,00", simultW: "1.250 W", phase: "Fase 1", highlight: true },
+  { area: "Seguridad / Red", equip: "DVR (70) + CCTV (860) + Fibra + Módem", qty: 4, totalW: "946,5 W", kwhDay: "22,72", simultW: "946,5 W", phase: "Fase 1", highlight: true },
+  { area: "Sala Servidores", equip: "LED (40W/12h) + Aire 24.000 BTU (2.500W)", qty: 2, totalW: "2.540 W", kwhDay: "39,48", simultW: "2.040 W", phase: "Fase 1A", highlight: true },
+  { area: "GRAN TOTAL PARQUE", equip: "Todas las cargas operativas (100%)", qty: "—", totalW: "108,77 kW", kwhDay: "2.468,68", simultW: "91,56 kW", phase: "Integral", isTotal: true },
+];
+
+export const MARINE_AND_FAUNA_CRITERIA = [
+  {
+    category: "Arquitectura Descentralizada (2 Nodos Independientes)",
+    spec: "Arreglos autónomos sobre el galpón de cavas (16,69 m) y el cuarto de datos (23,54 m). Evita zanjas junto a tuberías de piscinas, elimina caídas de tensión en 48 V y suprime cualquier punto único de falla.",
+  },
+  {
+    category: "Montaje Coplanar sin Plataforma Elevada (12–15 cm)",
+    spec: "Paralelo a las láminas tipo Acerolit sobre rieles de aluminio anodizado grado marino (≥ 20 µm), espárragos pasantes AISI 316 en la cresta directo a correas, arandelas EPDM y poliuretano neutro. Elimina efecto vela por vientos alisios y bloquea reflejos hacia estanques.",
+  },
+  {
+    category: "Bienestar Animal: Aviario de Guacamayos y Mamíferos Marinos",
+    spec: "Prohibido montar sobre la malla del aviario (conserva radiación UV y ventilación). Malla antipájaros perimetral (Bird Mesh) con clips AISI 316, tubería metálica rígida Conduit EMT/IMC 3/4\" anti-picotazos y lavado solo con agua dulce sin químicos lejos de estanques.",
+  },
+  {
+    category: "Protección Salina C5-M / CX e IP65 / NEMA 4X",
+    spec: "Paneles doble vidrio Glass-Glass certificados IEC 61701 (Severidad 6) y MC4 IP68. Gabinetes técnicos IP65/NEMA 4X ventilados bajo alero a 30 cm del suelo (protección contra agua de baldeo). Puesta a tierra con barras copperweld (254 µm) y soldadura exotérmica (< 5 Ω).",
+  },
+];
+
+export const MAINTENANCE_PLAN = [
+  { freq: "Semanal", area: "Paneles solares", task: "Inspección de guano y limpieza puntual con agua dulce a baja presión y esponja suave (evita hot spots)." },
+  { freq: "Quincenal", area: "Paneles solares", task: "Lavado contra salitre antes de las 8:00 a. m. (vidrio frío). Sin detergentes y desviando drenaje fuera de piscinas." },
+  { freq: "Mensual", area: "Gabinete IP65", task: "Limpieza de filtros antisalitre y verificación en pantalla/app de temperatura y balance de celdas BMS." },
+  { freq: "Trimestral", area: "Fauna / Conduit", task: "Revisión de malla Bird Mesh, clips AISI 316 y conectores rain-tight frente a picotazos de guacamayos." },
+  { freq: "Semestral", area: "Estructura / AC-DC", task: "Inspección de sellos EPDM en Acerolit, reapriete de bornes (breaker 250 A) y simulacro de corte de red (15 min)." },
+  { freq: "Anual", area: "Puesta a tierra", task: "Medición con telurómetro verificando resistencia < 5 Ω en la malla enterrada." },
+];
+
+export const ECOLOGICAL_IMPACT = [
+  { label: "Generación en 25 años (16 paneles)", value: "376.563 kWh (41,27 kWh/día)" },
+  { label: "Emisiones evitadas vs. gas natural", value: "~169,1 t CO₂eq (490 vs. 41 g/kWh)" },
+  { label: "Química limpia de baterías", value: "LiFePO₄ libre de plomo, ácido y cobalto" },
+  { label: "Beneficio operativo y comercial", value: "Cero pérdida de alimento marino + continuidad CCTV/red" },
+];
+
+export const CAMERA_VIEWS = {
+  overview: {
+    id: "overview",
+    label: "Vista General",
+    subtitle: "Waterland Pampatar",
+    position: [16, 44, 62],
+    target: [-4, 1, 5],
+  },
+  coastal: {
+    id: "coastal",
+    label: "Panorama Costero",
+    subtitle: "Mar Caribe y cerros",
+    position: [-58, 22, 68],
+    target: [12, 3, -2],
+  },
+  node1: {
+    id: "node1",
+    label: "Nodo 1: Cava «Petit»",
+    subtitle: "6 pan. 2S×3P · 2 bat.",
+    position: [-6.5, 6.2, 3.2],
+    target: [-20.5, 2.2, -4.8],
+  },
+  techRoom: {
+    id: "techRoom",
+    label: "Gabinete IP65 Nodo 1",
+    subtitle: "Independiente · Petit",
+    position: [-11.8, 2.35, -0.7],
+    target: [-17.0, 1.75, -0.3],
+  },
+  node2: {
+    id: "node2",
+    label: "Nodo 2: Datos/Telecom",
+    subtitle: "10 pan. 2S×5P · 3 bat.",
+    position: [-3.5, 16.5, 45.5],
+    target: [-24.5, 3.2, 29.0],
+  },
+  techRoom2: {
+    id: "techRoom2",
+    label: "Gabinete IP65 Nodo 2",
+    subtitle: "Independiente · Telecom",
+    position: [-12.6, 2.45, 23.7],
+    target: [-17.1, 1.7, 26.9],
+  },
+  satellite: {
+    id: "satellite",
+    label: "Planta Satelital",
+    subtitle: "Alineación aérea 1:1",
+    position: [0, 88, 0.1],
+    target: [0, 0, 0],
+  },
+};
+
+export const SIMULATION_SCENARIOS = [
+  {
+    id: "solarPeak",
+    label: "Pico Solar",
+    desc: "12:30 · 5,2 HSP · 108,15 V DC por string 2S",
+    hour: 12.5,
+    gridOutage: false,
+    view: "overview",
+  },
+  {
+    id: "dayOutage",
+    label: "Corte Diurno",
+    desc: "14:00 · Nodos independientes en respaldo mixto",
+    hour: 14.0,
+    gridOutage: true,
+    view: "overview",
+  },
+  {
+    id: "nightOutage",
+    label: "Corte Nocturno 6h",
+    desc: "21:00 · 100% LiFePO₄ 48V/200Ah (DoD 85%)",
+    hour: 21.0,
+    gridOutage: true,
+    view: "coastal",
+  },
+  {
+    id: "softstart",
+    label: "Soft Starter Petit",
+    desc: "Arranque Cava 220V/13A (-40% pico LRA)",
+    hour: 15.2,
+    gridOutage: true,
+    view: "node1",
+  },
+  {
+    id: "cycle24h",
+    label: "Ciclo 24 h",
+    desc: "Simulación día/noche Margarita en vivo",
+    hour: 6.5,
+    gridOutage: false,
+    view: "coastal",
+  },
+];
