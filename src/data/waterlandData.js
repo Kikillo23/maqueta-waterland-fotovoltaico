@@ -181,8 +181,8 @@ export const BACKUP_ZONES = {
       { name: "Promedio ciclo 4 h / 20 min defrost", power: "2.244 W (13,46 kWh/6h)" },
       { name: "Kit Soft Starter monofásico 220 V", power: "-40% pico LRA" },
     ],
-    protection: "Gabinete IP65/NEMA 4X a 30 cm del suelo · Bypass I–0–II 63 A · EMT/IMC 3/4\" · Tierra < 5 Ω",
-    position: [42.8, 0, 12.0],
+    protection: "Gabinete IP65 adyacente al lado derecho de Petit sobre plataforma adecuada (+30 cm) · Ahorro de cable (DC < 2 m, AC < 1,5 m) · Bypass 63 A · Tierra < 5 Ω",
+    position: [43.2, 0, 12.2],
   },
   node2: {
     id: "node2",
@@ -369,16 +369,16 @@ export const CAMERA_VIEWS = {
   node1: {
     id: "node1",
     label: "Nodo 1: Cava «Petit»",
-    subtitle: "Este · 6 pan. 2S×3P",
-    position: [26.8, 6.8, 12.8],
-    target: [43.0, 2.2, 12.2],
+    subtitle: "Este · Gabinete adyacente",
+    position: [28.5, 5.8, 9.6],
+    target: [42.6, 2.2, 9.2],
   },
   techRoom: {
     id: "techRoom",
     label: "Gabinete IP65 Nodo 1",
-    subtitle: "Flecha Roja Este · Petit",
-    position: [35.5, 2.35, 18.7],
-    target: [41.8, 1.85, 18.7],
+    subtitle: "Al lado de Petit (+30 cm)",
+    position: [36.2, 2.45, 9.75],
+    target: [42.35, 1.95, 9.75],
   },
   node2: {
     id: "node2",

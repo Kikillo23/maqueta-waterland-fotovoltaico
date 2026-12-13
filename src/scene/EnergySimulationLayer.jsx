@@ -96,8 +96,8 @@ export default function EnergySimulationLayer({
   // Wireless BMS telemetry arc strictly along the SOUTHERN dry edge (never over pools or aviary!)
   const bmsArcPoints = useMemo(() => {
     const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(41.8, 3.6, 18.7),
-      new THREE.Vector3(6.0, 9.5, 41.2),
+      new THREE.Vector3(42.35, 3.6, 9.75),
+      new THREE.Vector3(12.0, 9.5, 41.2),
       new THREE.Vector3(-29.15, 3.6, 36.3)
     );
     return curve.getPoints(36);
@@ -158,24 +158,24 @@ export default function EnergySimulationLayer({
       </group>
 
       {/* ================================================================= */}
-      {/* 1. RUTA SECA ESTE -> GABINETE INDEPENDIENTE NODO 1 (FLECHA DER.)  */}
+      {/* 1. RUTA SECA ESTE -> GABINETE IP65 AL LADO DE PETIT (TRAMO CORTO) */}
       {/* ================================================================= */}
       <AnimatedPowerCorridor
         points={[
           [47.2, 0.45, -26.0],
           [47.2, 0.45, 0.0],
-          [47.2, 0.45, 18.7],
-          [42.8, 1.25, 18.7],
+          [47.2, 0.45, 9.75],
+          [43.4, 1.35, 9.75],
         ]}
         color="#38bdf8"
         active={!gridOutage}
-        speed={0.22}
+        speed={0.24}
         orbCount={5}
         radius={0.11}
         label={
           gridOutage
             ? `Nodo 1 Autónomo · LiFePO₄ ${Math.round(socPercent)}% (${phase.loadNode1Kw.toFixed(2)} kW)`
-            : `Perímetro Seco Este → Gabinete Nodo 1 · PV ${pvNode1Kw.toFixed(1)} kW`
+            : `Perímetro Seco Este → Gabinete Petit · PV ${pvNode1Kw.toFixed(1)} kW`
         }
         labelPosIndex={1}
         showLabels={showLabels}
@@ -187,7 +187,7 @@ export default function EnergySimulationLayer({
       {/* ================================================================= */}
       <AnimatedPowerCorridor
         points={[
-          [47.2, 0.45, 18.7],
+          [47.2, 0.45, 9.75],
           [47.2, 0.45, 39.2],
           [10.0, 0.45, 39.2],
           [-29.15, 0.45, 39.2],
